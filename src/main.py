@@ -4,6 +4,7 @@ import logging
 import os
 
 from .security.sanitizer import sanitize_json, remove_dollar_from_keys
+from .tools.aws_polly_text_to_speech import synthesize_speech
 from .persistance import StorageError
 from .config import get_storage_backend
 
@@ -42,6 +43,7 @@ async def store_payload(payload: dict):
         
         payload = remove_dollar_from_keys(payload)
         sanitized_payload = sanitize_json(payload)
+        synthesize_speech(text='hello!', output_file='myhello.mp3')
         
         logger.info("storing payload")
         result = await payload_storage.store(sanitized_payload)
