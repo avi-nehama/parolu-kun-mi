@@ -4,7 +4,9 @@ import './App.css';
 function App() {
   const [text, setText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [response, setResponse] = useState(null);
+  const [isChatLoading, setIsChatLoading] = useState(false);
+  const [audioUrl, setAudioUrl] = useState(null);
+  const [chatResponse, setChatResponse] = useState(null);
   const [error, setError] = useState(null);
 
   const handleTextChange = (e) => {
@@ -21,10 +23,47 @@ function App() {
 
     setIsLoading(true);
     setError(null);
-    setResponse(null);
+    setAudioUrl(null);
 
     try {
-      const response = await fetch('http://localhost:8000/payloads', {
+      const response = await fetch('http://localhost:8000/speech', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ text: text }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      // Get the audio blob from the response
+      const audioBlob = await response.blob();
+      const audioUrl = URL.createObjectURL(audioBlob);
+      setAudioUrl(audioUrl);
+      
+      console.log('Audio generated successfully');
+    } catch (err) {
+      setError(`Error: ${err.message}`);
+      console.error('Error sending text:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleGetReply = async () => {
+    if (!text.trim()) {
+      setError('Please enter some text first');
+      return;
+    }
+
+    setIsChatLoading(true);
+    setError(null);
+    setChatResponse(null);
+
+    try {
+      const response = await fetch('http://localhost:8000/chat', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -37,20 +76,23 @@ function App() {
       }
 
       const data = await response.json();
-      setResponse(data);
-      console.log('Response from server:', data);
+      setChatResponse(data);
+      console.log('Chat response received:', data);
     } catch (err) {
       setError(`Error: ${err.message}`);
-      console.error('Error sending text:', err);
+      console.error('Error getting chat reply:', err);
     } finally {
-      setIsLoading(false);
+      setIsChatLoading(false);
     }
   };
 
   return (
     <div className="App">
       <div className="container">
-        <h1>Text Input Application</h1>
+        <div className="header">
+          <img src="/parolu.svg" alt="Parolu Logo" className="logo" width="300"/>
+          <h1>Parolu: your language learning partner</h1>
+        </div>
         <form onSubmit={handleSubmit}>
           <div className="input-group">
             <label htmlFor="textInput">Enter your text:</label>
@@ -58,19 +100,29 @@ function App() {
               id="textInput"
               value={text}
               onChange={handleTextChange}
-              placeholder="Type your text hereeeee..."
+              placeholder="Type your text here..."
               rows="5"
               cols="50"
-              disabled={isLoading}
+              disabled={isLoading || isChatLoading}
             />
           </div>
-          <button 
-            type="submit" 
-            className="submit-btn"
-            disabled={isLoading}
-          >
-            {isLoading ? 'Sending...' : 'Submit'}
-          </button>
+          <div className="button-group">
+            <button 
+              type="submit" 
+              className="submit-btn"
+              disabled={isLoading || isChatLoading}
+            >
+              {isLoading ? 'Generating Audio...' : 'Generate Speech'}
+            </button>
+            <button 
+              type="button" 
+              className="chat-btn"
+              onClick={handleGetReply}
+              disabled={isLoading || isChatLoading}
+            >
+              {isChatLoading ? 'Getting Reply...' : 'Get Reply'}
+            </button>
+          </div>
         </form>
         
         {error && (
@@ -80,17 +132,35 @@ function App() {
           </div>
         )}
         
-        {response && (
-          <div className="response">
-            <h3>Server Response:</h3>
-            <pre>{JSON.stringify(response, null, 2)}</pre>
+        {chatResponse && (
+          <div className="chat-response">
+            <h3>Chat Reply:</h3>
+            <div className="response-content">
+              {typeof chatResponse === 'string' ? (
+                <p>{chatResponse}</p>
+              ) : (
+                <pre>{JSON.stringify(chatResponse, null, 2)}</pre>
+              )}
+            </div>
           </div>
         )}
         
-        {text && !isLoading && (
-          <div className="preview">
-            <h3>Preview:</h3>
-            <p>{text}</p>
+        {audioUrl && (
+          <div className="audio-player">
+            <h3>Generated Audio:</h3>
+            <audio controls className="audio-element">
+              <source src={audioUrl} type="audio/mpeg" />
+              Your browser does not support the audio element.
+            </audio>
+            <div className="audio-actions">
+              <a 
+                href={audioUrl} 
+                download="generated-speech.mp3"
+                className="download-btn"
+              >
+                Download Audio
+              </a>
+            </div>
           </div>
         )}
       </div>

@@ -21,6 +21,8 @@ boto3==1.34.0
 # Sanitization tools
 nh3==0.2.18
 
+langchain[openai]==0.3.27
+
 # Testing
 pytest
 pytest-asyncio
