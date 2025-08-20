@@ -11,6 +11,9 @@ services:
               - AWS_PROFILE=local
               - AWS_REGION=us-east-1
               - OPENAI_API_KEY=${OPENAI_API_KEY}
+              - LANGSMITH_TRACING=true
+              - LANGSMITH_API_KEY=${LANGSMITH_API_KEY}
+              - LANGSMITH_PROJECT=default
     ports:
       - "8000:80"
     command: uvicorn src.main:app --host 0.0.0.0 --port 80 --reload
