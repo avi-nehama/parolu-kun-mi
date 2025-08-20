@@ -4,7 +4,7 @@ import logging
 logger = logging.getLogger("app")
 
 
-def synthesize_speech(text, output_file="speech.mp3", voice_id="Joanna", region="us-east-1"):
+def synthesize_speech(text, output_file="speech.mp3", voice_id="Vicki", region="us-east-1"):
     """
     Convert text to speech using AWS Polly and save as an MP3 file.
     
@@ -18,9 +18,12 @@ def synthesize_speech(text, output_file="speech.mp3", voice_id="Joanna", region=
 
     # Request speech synthesis
     response = polly.synthesize_speech(
+        Engine="standard",
+        LanguageCode="de-DE",
         Text=text,
         OutputFormat="mp3",
-        VoiceId=voice_id
+        VoiceId=voice_id,
+        
     )
 
     # Save audio stream to file
