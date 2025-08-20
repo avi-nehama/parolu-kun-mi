@@ -33,6 +33,12 @@ def get_storage_backend() -> PayloadStorage:
     else:
         raise ValueError(f"Unsupported storage type: {storage_type}")
 
+def get_language() -> str:
+    """
+    Get the language from the environment variable.
+    """
+    return os.getenv("LANGUAGE", "English")
+
 
 # Environment variable documentation
 ENV_VARS = {

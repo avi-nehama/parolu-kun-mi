@@ -1,21 +1,20 @@
 from langchain.chat_models import init_chat_model
-from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.prompts import ChatPromptTemplate
+from ..config import get_language
 
 import logging 
 
+logger = logging.getLogger("app")
 
 model = init_chat_model("gpt-4o-mini", model_provider="openai")
 
-
-logger = logging.getLogger("app")
-
-language = "German"
+language = get_language()
 
 def get_bot_response(input: str) -> str:
 
     template = ChatPromptTemplate.from_messages([
         ("system", "You are a {language} language teacher and we are on the first lesson."),
+        ("system", "Alway respond in {language} and no more than 1 sentence"),
         ("human", "{input}"),
     ])
 
