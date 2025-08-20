@@ -51,44 +51,22 @@ def read_root():
 
 
 @app.post("/chat", status_code=201)
-async def store_payload(payload: dict):
+async def get_chat_response(payload: dict):
     """Accepts JSON with text field, synthesizes speech, and returns the audio file."""
     try:
         # Reject empty JSON objects
         if not payload:
             raise HTTPException(status_code=400, detail="Empty JSON body is not allowed")
-        
-        # Extract text from payload
-        text = payload.get("text", "")
-        if not text:
-            raise HTTPException(status_code=400, detail="Text field is required in payload")
-        
-        payload = remove_dollar_from_keys(payload)
-        sanitized_payload = sanitize_json(payload)
-        
-        return get_bot_response(text)        
-    except Exception as error:
-        logger.exception("failed to get bot response")
-        raise HTTPException(status_code=500, detail=f"ERR: {str(error)}")
 
-
-@app.post("/speech", status_code=201)
-async def store_payload(payload: dict):
-    """Accepts JSON with text field, synthesizes speech, and returns the audio file."""
-    try:
-        # Reject empty JSON objects
-        if not payload:
-            raise HTTPException(status_code=400, detail="Empty JSON body is not allowed")
-                
         payload = remove_dollar_from_keys(payload)
         sanitized_payload = sanitize_json(payload)
 
         # Extract text from payload
-        text = payload.get("text", "")
+        text = sanitized_payload.get("text", "")
         if not text:
             raise HTTPException(status_code=400, detail="Text field is required in payload")
-
-        response = get_bot_response(text)  
+        
+        chat_response = get_bot_response(text)
 
         # Generate unique filename for audio
         audio_filename = f"speech_{uuid.uuid4().hex[:8]}.mp3"
@@ -96,24 +74,50 @@ async def store_payload(payload: dict):
         
         # Synthesize speech
         logger.info(f"Synthesizing speech for text: {text[:50]}...")
-        synthesize_speech(text=response, output_file=str(audio_path))
+        synthesize_speech(text=chat_response, output_file=str(audio_path))
         
-
         # Store the payload
-        logger.info("storing payload")
+        # logger.info("storing payload")
         # await payload_storage.store(sanitized_payload)
-        logger.info("payload stored successfully")
+        # logger.info("payload stored successfully")
+
+
+        return {"text": chat_response, "audio_filename": str(audio_filename)}        
+    except Exception as error:
+        logger.exception("failed to get bot response")
+        raise HTTPException(status_code=500, detail=f"ERR: {str(error)}")
+
+
+@app.get("/speech", status_code=201)
+async def get_speech_file(audio_filename: str):
+    """Returns the audio file by filename"""
+    try:
+        # Validate the path parameter
+        if not audio_filename:
+            raise HTTPException(status_code=400, detail="audio_filename parameter is required")
+        
+        # Construct the full file path
+        file_path = AUDIO_OUTPUT_DIR / audio_filename
+        
+        # Check if file exists
+        if not file_path.exists():
+            raise HTTPException(status_code=404, detail="Audio file not found")
+        
+        # Check if path is within the audio output directory (security)
+        try:
+            file_path.resolve().relative_to(AUDIO_OUTPUT_DIR.resolve())
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Invalid path")
         
         # Return the audio file
         return FileResponse(
-            path=str(audio_path),
+            path=str(file_path),
             media_type="audio/mpeg",
             filename=audio_filename
         )
         
-    except StorageError as error:
-        logger.exception("failed to process payload")
-        raise HTTPException(status_code=500, detail=str(error))
+    except HTTPException:
+        raise
     except Exception as error:
-        logger.exception("failed to synthesize speech")
-        raise HTTPException(status_code=500, detail=f"Speech synthesis failed: {str(error)}")
+        logger.exception("failed to get speech file")
+        raise HTTPException(status_code=500, detail=f"Error retrieving file: {str(error)}")

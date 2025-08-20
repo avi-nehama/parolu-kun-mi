@@ -2,11 +2,11 @@ from langchain.chat_models import init_chat_model
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.prompts import ChatPromptTemplate
 
+import logging 
 
 
 model = init_chat_model("gpt-4o-mini", model_provider="openai")
 
-import logging 
 
 logger = logging.getLogger("app")
 
@@ -19,5 +19,5 @@ def get_bot_response(input: str) -> str:
         ("human", "{input}"),
     ])
 
-    return template.invoke({"language":language, "input":input}).content 
+    return model.invoke(template.invoke({"language":language, "input":input})).content
 
