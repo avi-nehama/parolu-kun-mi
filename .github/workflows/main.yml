@@ -5,6 +5,10 @@ on:
     branches:
       - main   # 👈 change to your default branch if different
 
+defaults:
+  run:
+    working-directory: ./global-scripts
+    
 jobs:
   deploy:
     runs-on: ubuntu-latest
