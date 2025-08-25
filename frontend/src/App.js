@@ -25,7 +25,7 @@ function App() {
     setAudioUrl(null);
 
     try {
-      const response = await fetch('https://pdrkts08u2.execute-api.us-east-1.amazonaws.com/Prod/chat', {
+      const response = await fetch('https://nx2ek47j8e.execute-api.us-east-1.amazonaws.com/dev/chat', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
