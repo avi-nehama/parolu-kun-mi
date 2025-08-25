@@ -7,7 +7,7 @@ on:
 
 defaults:
   run:
-    working-directory: ./global-scripts
+    working-directory: ./frontend
     
 jobs:
   deploy:
