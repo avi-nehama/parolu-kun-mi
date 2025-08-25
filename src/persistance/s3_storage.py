@@ -12,7 +12,7 @@ try:
 except ImportError:
     BOTO3_AVAILABLE = False
 
-from .base import PayloadStorage, StorageError
+from persistance.base import PayloadStorage, StorageError
 
 logger = logging.getLogger(__name__)
 

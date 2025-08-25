@@ -1,0 +1,4 @@
+version = 0.1
+[default.local_invoke.parameters]
+env_vars = "locals.json"
+

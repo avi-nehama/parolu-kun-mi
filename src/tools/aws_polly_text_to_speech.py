@@ -1,6 +1,6 @@
 import boto3
 import logging
-from ..config import get_language
+from config import get_language
 
 logger = logging.getLogger("app")
 
@@ -27,7 +27,7 @@ def synthesize_speech(text, output_file="speech.mp3", voice_id="Enrique", region
     # Request speech synthesis
     response = polly.synthesize_speech(
         Engine="standard",
-        LanguageCode="es-ES",
+        LanguageCode="en-US",
         Text=text,
         OutputFormat="mp3",
         VoiceId=LANGUAGE_VOICE_MAP[get_language()],

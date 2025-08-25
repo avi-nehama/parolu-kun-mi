@@ -1,0 +1,51 @@
+    # template.yaml
+    AWSTemplateFormatVersion: '2010-09-09'
+    Transform: AWS::Serverless-2016-10-31
+    Description: A simple FastAPI application on AWS Lambda
+
+    Parameters:
+      OpenAIAPIKey:
+        Type: String
+        Description: OpenAI API Key
+        NoEcho: true
+
+    Resources:
+      # MyApi:
+      #   Type: AWS::Serverless::Api
+      #   Properties:
+      #     StageName: Prod
+
+      FastApiFunction:
+        Type: AWS::Serverless::Function
+        Properties:
+          Handler: main.handler  
+          Runtime: python3.12
+          CodeUri: src/   
+          MemorySize: 128
+          Timeout: 30
+          Environment:
+            Variables:
+              OPENAI_API_KEY: !Ref OpenAIAPIKey
+              S3_BUCKET_NAME: mywebavin 
+          Events:
+            health:
+              Type: Api
+              Properties:
+                Path: /
+                Method: GET
+            ChatPost:
+              Type: Api
+              Properties:
+                Path: /chat
+                Method: POST
+            Speech:
+              Type: Api
+              Properties:
+                Path: /chat/speech/{audio_filename}
+                Method: GET
+
+
+    Outputs:
+      ApiUrl:
+        Description: "API Gateway endpoint URL for Prod stage"
+        Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/"

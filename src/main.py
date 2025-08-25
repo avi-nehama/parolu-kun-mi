@@ -5,12 +5,12 @@ import logging
 import os
 import uuid
 from pathlib import Path
+from mangum import Mangum
 
-from .security.sanitizer import sanitize_json, remove_dollar_from_keys
-from .tools.aws_polly_text_to_speech import synthesize_speech
-from .tools.chat import get_bot_response
-from .persistance import StorageError
-from .config import get_storage_backend
+from security.sanitizer import sanitize_json, remove_dollar_from_keys
+from tools.aws_polly_text_to_speech import synthesize_speech
+from tools.chat import get_bot_response
+from config import get_storage_backend
 
 # Minimal, production-friendly logging setup
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
@@ -26,14 +26,14 @@ app = FastAPI()
 # Configure CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],  # React development server
+    allow_origins=["http://127.0.0.1:3000"],  # React development server
     allow_credentials=True,
     allow_methods=["*"],  # Allow all methods
     allow_headers=["*"],  # Allow all headers
 )
 
 # Create audio output directory if it doesn't exist
-AUDIO_OUTPUT_DIR = Path("audio_output")
+AUDIO_OUTPUT_DIR = Path("/tmp/audio_output")
 AUDIO_OUTPUT_DIR.mkdir(exist_ok=True)
 
 # Initialize the payload storage using configuration
@@ -76,19 +76,13 @@ async def get_chat_response(payload: dict):
         logger.info(f"Synthesizing speech for text: {text[:50]}...")
         synthesize_speech(text=chat_response, output_file=str(audio_path))
         
-        # Store the payload
-        # logger.info("storing payload")
-        # await payload_storage.store(sanitized_payload)
-        # logger.info("payload stored successfully")
-
-
         return {"text": chat_response, "audio_filename": str(audio_filename)}        
     except Exception as error:
         logger.exception("failed to get bot response")
         raise HTTPException(status_code=500, detail=f"ERR: {str(error)}")
 
 
-@app.get("/speech", status_code=201)
+@app.get("/chat/speech", status_code=201)
 async def get_speech_file(audio_filename: str):
     """Returns the audio file by filename"""
     try:
@@ -121,3 +115,5 @@ async def get_speech_file(audio_filename: str):
     except Exception as error:
         logger.exception("failed to get speech file")
         raise HTTPException(status_code=500, detail=f"Error retrieving file: {str(error)}")
+
+handler = Mangum(app)

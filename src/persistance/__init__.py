@@ -1,6 +1,6 @@
-from .base import PayloadStorage, StorageError
-from .file_storage import FilePayloadStorage
-from .s3_storage import S3PayloadStorage
+from persistance.base import PayloadStorage, StorageError
+from persistance.file_storage import FilePayloadStorage
+from persistance.s3_storage import S3PayloadStorage
 
 __all__ = [
     "PayloadStorage",

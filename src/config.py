@@ -1,7 +1,6 @@
 import os
-import logging
 
-from .persistance import FilePayloadStorage, S3PayloadStorage, PayloadStorage
+from persistance import FilePayloadStorage, S3PayloadStorage, PayloadStorage
 
 
 def get_storage_backend() -> PayloadStorage:
@@ -11,7 +10,7 @@ def get_storage_backend() -> PayloadStorage:
     Returns:
         Configured storage backend instance
     """
-    storage_type = os.getenv("STORAGE_TYPE", "file").lower()
+    storage_type = os.getenv("STORAGE_TYPE", "s3").lower()
     
     if storage_type == "s3":
         bucket_name = os.getenv("S3_BUCKET_NAME")
