@@ -81,3 +81,5 @@ cython_debug/
 # PyPI configuration file
 .pypirc
 
+# SAM local environment variables
+locals.json
