@@ -274,6 +274,121 @@ textarea:disabled {
   text-align: center;
 }
 
+/* Language Selection Styles */
+.language-selection {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.language-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+  margin-bottom: 30px;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.language-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 15px;
+  border: 2px solid #e1e5e9;
+  border-radius: 12px;
+  background: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.language-option:hover {
+  border-color: #667eea;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+}
+
+.language-option.selected {
+  border-color: #667eea;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+}
+
+.language-option.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: #f5f5f5;
+  border-color: #ddd;
+}
+
+.language-option.disabled:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: #ddd;
+}
+
+.language-option.disabled:active {
+  transform: none;
+}
+
+.language-flag {
+  font-size: 2rem;
+  margin-bottom: 8px;
+}
+
+.language-name {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.continue-btn {
+  background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+  color: white;
+  border: none;
+  padding: 15px 40px;
+  border-radius: 8px;
+  font-size: 1.2rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  min-width: 180px;
+}
+
+.continue-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(39, 174, 96, 0.3);
+}
+
+.continue-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.language-display {
+  color: #27ae60;
+  font-size: 1rem;
+  font-weight: 500;
+  margin: 5px 0 0 0;
+  text-align: center;
+}
+
+.mother-tongue-label {
+  font-size: 0.8rem;
+  color: #999;
+  margin-top: 5px;
+  font-style: italic;
+}
+
+.language-option.disabled .mother-tongue-label {
+  color: #666;
+}
+
 @media (max-width: 768px) {
   .container {
     padding: 20px;
