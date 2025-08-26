@@ -26,10 +26,11 @@ app = FastAPI()
 # Configure CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://127.0.0.1:3000"],  # React development server
+    allow_origins=["*"],  
     allow_credentials=True,
-    allow_methods=["*"],  # Allow all methods
-    allow_headers=["*"],  # Allow all headers
+    allow_methods=["GET", "POST", "OPTIONS"],  
+    allow_headers=["*"],  
+    expose_headers=["*"],  
 )
 
 # Create audio output directory if it doesn't exist
@@ -76,7 +77,12 @@ async def get_chat_response(payload: dict):
         logger.info(f"Synthesizing speech for text: {text[:50]}...")
         synthesize_speech(text=chat_response, output_file=str(audio_path))
         
-        return {"text": chat_response, "audio_filename": str(audio_filename)}        
+        from fastapi.responses import JSONResponse
+        response = JSONResponse(
+            content={"text": chat_response, "audio_filename": str(audio_filename)},
+            status_code=201
+        )
+        return response        
     except Exception as error:
         logger.exception("failed to get bot response")
         raise HTTPException(status_code=500, detail=f"ERR: {str(error)}")
