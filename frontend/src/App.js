@@ -1,7 +1,10 @@
 import React, { useState, useRef } from 'react';
+import WelcomePage from './WelcomePage';
 import './App.css';
 
 function App() {
+  const [currentPage, setCurrentPage] = useState('welcome');
+  const [userName, setUserName] = useState('');
   const [text, setText] = useState('');
   const [isChatLoading, setIsChatLoading] = useState(false);
   const [chatResponse, setChatResponse] = useState(null);
@@ -9,8 +12,16 @@ function App() {
   const [error, setError] = useState(null);
   const audioRef = useRef(null);
 
+  const handleStart = (name) => {
+    setUserName(name);
+    setCurrentPage('chat');
+  };
+
   const handleTextChange = (e) => {
-    setText(e.target.value);
+    const newValue = e.target.value;
+    if (newValue.length <= 50) {
+      setText(newValue);
+    }
   };
 
   const handleGetReply = async () => {
@@ -82,71 +93,80 @@ function App() {
 
   return (
     <div className="App">
-      <div className="container">
-        <div className="header">
-          <img src="/parolu.svg" alt="Parolu Logo" className="logo" width="300"/>
-          <h1>Parolu: your language learning partner</h1>
-        </div>
-        <div className="input-section">
-          <div className="input-group">
-            <label htmlFor="textInput">Enter your text:</label>
-            <textarea
-              id="textInput"
-              value={text}
-              onChange={handleTextChange}
-              placeholder="Type your text here..."
-              rows="5"
-              cols="50"
-              disabled={isChatLoading}
-            />
+      {currentPage === 'welcome' ? (
+        <WelcomePage onStart={handleStart} />
+      ) : (
+        <div className="container">
+          <div className="header">
+            <img src="/parolu.svg" alt="Parolu Logo" className="logo" width="300"/>
+            <h1>Parolu: some text here...</h1>
+            {userName && <p className="user-greeting">Hello, {userName}!</p>}
           </div>
-          <div className="button-group">
-            <button 
-              type="button" 
-              className="chat-btn"
-              onClick={handleGetReply}
-              disabled={isChatLoading}
-            >
-              {isChatLoading ? 'Getting Reply...' : 'Get Reply'}
-            </button>
-          </div>
-        </div>
-        
-        {error && (
-          <div className="error">
-            <h3>Error:</h3>
-            <p>{error}</p>
-          </div>
-        )}
-        
-        {chatResponse && (
-          <div className="chat-response">
-            <h3>Teacher's Reply:</h3>
-            <div className="response-content">
-              <p>{chatResponse}</p>
+          <div className="input-section">
+            <div className="input-group">
+              <label htmlFor="textInput">Enter your text:</label>
+              <textarea
+                id="textInput"
+                value={text}
+                onChange={handleTextChange}
+                placeholder="Type your text here..."
+                rows="2"
+                cols="50"
+                maxLength="50"
+                disabled={isChatLoading}
+              />
+              <div className="char-counter">
+                {text.length}/50 characters
+              </div>
             </div>
-          </div>
-        )}
-
-        {audioUrl && (
-          <div className="audio-player">
-            <h3>Listen to Reply:</h3>
-            <audio ref={audioRef} controls className="audio-element">
-              <source src={audioUrl} type="audio/mpeg" />
-              Your browser does not support the audio element.
-            </audio>
-            <div className="audio-actions">
-              <a 
-                href={audioUrl} 
-                download="teacher-reply.mp3"
-                className="download-btn"
+            <div className="button-group">
+              <button 
+                type="button" 
+                className="chat-btn"
+                onClick={handleGetReply}
+                disabled={isChatLoading}
               >
-                Download Audio
-              </a>
+                {isChatLoading ? 'Getting Reply...' : 'Get Reply'}
+              </button>
             </div>
           </div>
-        )}
-      </div>
+          
+          {error && (
+            <div className="error">
+              <h3>Error:</h3>
+              <p>{error}</p>
+            </div>
+          )}
+          
+          {chatResponse && (
+            <div className="chat-response">
+              <h3>Teacher's Reply:</h3>
+              <div className="response-content">
+                <p>{chatResponse}</p>
+              </div>
+            </div>
+          )}
+
+          {audioUrl && (
+            <div className="audio-player">
+              <h3>Listen to Reply:</h3>
+              <audio ref={audioRef} controls className="audio-element">
+                <source src={audioUrl} type="audio/mpeg" />
+                Your browser does not support the audio element.
+              </audio>
+              <div className="audio-actions">
+                <a 
+                  href={audioUrl} 
+                  download="teacher-reply.mp3"
+                  className="download-btn"
+                >
+                  Download Audio
+                </a>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
