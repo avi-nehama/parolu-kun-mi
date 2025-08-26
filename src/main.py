@@ -13,7 +13,7 @@ from tools.chat import get_bot_response
 from config import get_storage_backend
 
 # Minimal, production-friendly logging setup
-LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
+LOG_LEVEL = os.getenv("LOG_LEVEL", "DEBUG").upper()
 logging.basicConfig(
     level=LOG_LEVEL,
     format="%(asctime)s %(levelname)s %(name)s %(message)s",
@@ -48,7 +48,9 @@ except Exception as error:
 @app.get("/", status_code=200, response_class=PlainTextResponse)
 def read_root():
     logger.info("root endpoint served")
-    return "200OK"
+    response = PlainTextResponse(content="200OK", status_code=200)
+    logger.info(f"Response: {response}")
+    return response
 
 
 @app.post("/chat", status_code=201)
@@ -67,7 +69,8 @@ async def get_chat_response(payload: dict):
         if not text:
             raise HTTPException(status_code=400, detail="Text field is required in payload")
         
-        chat_response = get_bot_response(text)
+        max_length = 50
+        chat_response = get_bot_response(text[:max_length])
 
         # Generate unique filename for audio
         audio_filename = f"speech_{uuid.uuid4().hex[:8]}.mp3"
@@ -75,7 +78,7 @@ async def get_chat_response(payload: dict):
         
         # Synthesize speech
         logger.info(f"Synthesizing speech for text: {text[:50]}...")
-        synthesize_speech(text=chat_response, output_file=str(audio_path))
+        # synthesize_speech(text=chat_response, output_file=str(audio_path))
         
         from fastapi.responses import JSONResponse
         response = JSONResponse(
@@ -83,6 +86,7 @@ async def get_chat_response(payload: dict):
             status_code=201
         )
         return response        
+
     except Exception as error:
         logger.exception("failed to get bot response")
         raise HTTPException(status_code=500, detail=f"ERR: {str(error)}")

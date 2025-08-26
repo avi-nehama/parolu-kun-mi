@@ -10,10 +10,17 @@
         NoEcho: true
 
     Resources:
-      # MyApi:
-      #   Type: AWS::Serverless::Api
-      #   Properties:
-      #     StageName: Prod
+      MyApi:
+        Type: AWS::Serverless::Api
+        Properties:
+          StageName: dev
+          Cors:
+            AllowMethods: "'POST, GET, OPTIONS'"
+            AllowHeaders: "'*'"
+            AllowOrigin: "'*'"
+            MaxAge: "'600'"
+          Variables:
+            ThrottlingRateLimit: 1
 
       FastApiFunction:
         Type: AWS::Serverless::Function
@@ -33,19 +40,24 @@
               Properties:
                 Path: /
                 Method: GET
+                RestApiId: !
+                  Ref:  MyApi
             ChatPost:
               Type: Api
               Properties:
                 Path: /chat
                 Method: POST
+                RestApiId: !
+                  Ref:  MyApi
             Speech:
               Type: Api
               Properties:
                 Path: /chat/speech/{audio_filename}
                 Method: GET
-
+                RestApiId: !
+                  Ref:  MyApi
 
     Outputs:
       ApiUrl:
         Description: "API Gateway endpoint URL for Prod stage"
-        Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/"
+        Value: !Sub "https://${MyApi}.execute-api.${AWS::Region}.amazonaws.com/dev/"
