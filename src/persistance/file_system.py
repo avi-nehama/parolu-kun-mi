@@ -5,7 +5,7 @@ import logging
 from pathlib import Path
 from typing import Dict, Any
 
-from persistance.base import PayloadStorage, StorageError
+from persistance.file_storage_base import PayloadStorage, StorageError
 
 logger = logging.getLogger(__name__)
 
@@ -60,4 +60,3 @@ class FilePayloadStorage(PayloadStorage):
         except Exception as error:
             logger.exception("Failed to store payload to file")
             raise StorageError(f"Failed to store payload: {str(error)}")
-    

@@ -126,4 +126,10 @@ async def get_speech_file(audio_filename: str):
         logger.exception("failed to get speech file")
         raise HTTPException(status_code=500, detail=f"Error retrieving file: {str(error)}")
 
+
+@app.post("/users")
+async def create_user(user: dict):
+    """Returns the chat history"""
+    return {"message": "Hello, World!"}
+
 handler = Mangum(app)

@@ -49,6 +49,13 @@
                 Method: POST
                 RestApiId: !
                   Ref:  MyApi
+            UsersPost:
+              Type: Api
+              Properties:
+                Path: /users
+                Method: POST
+                RestApiId: !
+                  Ref:  MyApi
             Speech:
               Type: Api
               Properties:
