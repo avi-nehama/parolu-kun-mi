@@ -132,4 +132,27 @@ async def create_user(user: dict):
     """Returns the chat history"""
     return {"message": "Hello, World!"}
 
+@app.get("/users")
+async def get_user(username: str):
+    """Get user information by username query parameter"""
+    try:
+        # Validate the username parameter
+        if not username:
+            raise HTTPException(status_code=400, detail="username parameter is required")
+        
+        # Here you would typically fetch user data from your storage backend
+        # For now, returning a mock response
+        logger.info(f"Getting user information for username: {username}")
+        
+        return {
+            "username": username,
+            "message": f"User information for {username}",
+            "status": "found"
+        }
+        
+    except Exception as error:
+        logger.exception("failed to get user information")
+        raise HTTPException(status_code=500, detail=f"Error retrieving user: {str(error)}")
+
+
 handler = Mangum(app)
