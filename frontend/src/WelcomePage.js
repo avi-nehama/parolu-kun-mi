@@ -3,11 +3,51 @@ import './App.css';
 
 function WelcomePage({ onStart }) {
   const [name, setName] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (name.trim()) {
-      onStart(name);
+      setIsLoading(true);
+      setError(null);
+      
+      try {
+        const response = await fetch('https://nx2ek47j8e.execute-api.us-east-1.amazonaws.com/dev/users', {
+          method: 'POST',
+          mode: 'cors',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            username: name.trim(),
+            password: 'default_password', // You might want to add a password field later
+            email: `${name.trim().toLowerCase()}@example.com`, // Default email
+            first_name: name.trim(),
+            last_name: ''
+          }),
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          console.log('User created successfully:', data);
+          onStart(name);
+        } else if (response.status === 202) {
+          // User already exists
+          const data = await response.json();
+          console.log('User already exists:', data);
+          onStart(name); // Still proceed to next page
+        } else {
+          const errorData = await response.json();
+          throw new Error(errorData.detail || 'Failed to create user');
+        }
+      } catch (err) {
+        console.error('Error creating user:', err);
+        setError(err.message);
+      } finally {
+        setIsLoading(false);
+      }
     }
   };
 
@@ -33,15 +73,23 @@ function WelcomePage({ onStart }) {
                 maxLength="30"
                 required
                 className="name-input"
+                disabled={isLoading}
               />
             </div>
+            
+            {error && (
+              <div className="error">
+                <p>{error}</p>
+              </div>
+            )}
+            
             <div className="button-group">
               <button 
                 type="submit" 
                 className="lets-go-btn"
-                disabled={!name.trim()}
+                disabled={!name.trim() || isLoading}
               >
-                Let's go!
+                {isLoading ? 'Creating User...' : 'Let\'s go!'}
               </button>
             </div>
           </form>
