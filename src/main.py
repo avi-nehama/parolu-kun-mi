@@ -13,7 +13,7 @@ from tools.aws_polly_text_to_speech import synthesize_speech
 from tools.chat import get_bot_response
 from config import get_storage_backend
 from persistance.users_repo import UsersRepo
-from models.user import User
+from services.users_service import UsersService, UserExistsError
 
 # Minimal, production-friendly logging setup
 LOG_LEVEL = os.getenv("LOG_LEVEL", "DEBUG").upper()
@@ -142,22 +142,10 @@ async def get_speech_file(audio_filename: str):
 async def create_user(user: dict):
     """Create a new user"""
     try:  
-        # Set the id to be the same as the username
-        user["id"] = user.get("username", "")
-        
-        user_obj = User(**user)
-        
-        # Check if user already exists
-        existing_user = await users_repo.get(user_obj.username)
-        if existing_user:
-            return JSONResponse(
-                content={"message": "User already exists", "username": user_obj.username},
-                status_code=202
-            )
-        
-        await users_repo.create(user_obj)
-        user.pop("password")
-        return user
+        users_service = UsersService(users_repo)
+        return await users_service.create_user(user)
+    except UserExistsError as e:
+        raise HTTPException(status_code=202, detail=(str(e)))
     except ValidationError as e:
         raise HTTPException(status_code=400, detail=f"Validation error: {str(e)}")
 
