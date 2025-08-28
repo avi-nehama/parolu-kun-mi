@@ -32,12 +32,12 @@ function WelcomePage({ onStart }) {
         if (response.ok) {
           const data = await response.json();
           console.log('User created successfully:', data);
-          onStart(name);
+          onStart(name, false); // New user
         } else if (response.status === 202) {
           // User already exists
           const data = await response.json();
           console.log('User already exists:', data);
-          onStart(name); // Still proceed to next page
+          onStart(name, true); // Existing user
         } else {
           const errorData = await response.json();
           throw new Error(errorData.detail || 'Failed to create user');

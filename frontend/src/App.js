@@ -10,10 +10,17 @@ function App() {
   const [userName, setUserName] = useState('');
   const [motherTongue, setMotherTongue] = useState('');
   const [practiceLanguage, setPracticeLanguage] = useState('');
+  const [isExistingUser, setIsExistingUser] = useState(false);
 
-  const handleStart = (name) => {
+  const handleStart = (name, existingUser = false) => {
     setUserName(name);
-    setCurrentPage('motherTongue');
+    setIsExistingUser(existingUser);
+    if (existingUser) {
+      // Skip to chat page for existing users
+      setCurrentPage('chat');
+    } else {
+      setCurrentPage('motherTongue');
+    }
   };
 
   const handleMotherTongueSelect = (language) => {
@@ -39,7 +46,12 @@ function App() {
           onLanguageSelect={handlePracticeLanguageSelect} 
         />
       ) : (
-        <Chat userName={userName} selectedLanguage={practiceLanguage} motherTongue={motherTongue} />
+        <Chat 
+          userName={userName} 
+          selectedLanguage={practiceLanguage} 
+          motherTongue={motherTongue}
+          isExistingUser={isExistingUser}
+        />
       )}
     </div>
   );

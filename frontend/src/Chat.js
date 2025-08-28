@@ -2,12 +2,13 @@ import React, { useState, useRef } from 'react';
 import { API_BASE_URL } from './constants';
 import './App.css';
 
-function Chat({ userName, selectedLanguage, motherTongue }) {
+function Chat({ userName, selectedLanguage, motherTongue, isExistingUser }) {
   const [text, setText] = useState('');
   const [isChatLoading, setIsChatLoading] = useState(false);
   const [chatResponse, setChatResponse] = useState(null);
   const [audioUrl, setAudioUrl] = useState(null);
   const [error, setError] = useState(null);
+  const [showWelcomeBack, setShowWelcomeBack] = useState(isExistingUser);
   const audioRef = useRef(null);
 
   const handleTextChange = (e) => {
@@ -16,6 +17,20 @@ function Chat({ userName, selectedLanguage, motherTongue }) {
       setText(newValue);
     }
   };
+
+  const handleCloseToast = () => {
+    setShowWelcomeBack(false);
+  };
+
+  // Auto-hide toast after 5 seconds
+  React.useEffect(() => {
+    if (showWelcomeBack) {
+      const timer = setTimeout(() => {
+        setShowWelcomeBack(false);
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [showWelcomeBack]);
 
   const handleGetReply = async () => {
     if (!text.trim()) {
@@ -86,6 +101,16 @@ function Chat({ userName, selectedLanguage, motherTongue }) {
 
   return (
     <div className="container">
+      {/* Welcome Back Toast */}
+      {showWelcomeBack && (
+        <div className="welcome-back-toast">
+          <div className="toast-content">
+            <span className="toast-message">Welcome back, {userName}! 👋</span>
+            <button className="toast-close" onClick={handleCloseToast}>×</button>
+          </div>
+        </div>
+      )}
+      
       <div className="header">
         <img src="/parolu.svg" alt="Parolu Logo" className="logo" width="300"/>
         <h1>Parolu: some text here...</h1>
