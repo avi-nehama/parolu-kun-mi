@@ -29,7 +29,7 @@ function WelcomePage({ onStart }) {
           }),
         });
 
-        if (response.ok) {
+        if (response.status === 201) {
           const data = await response.json();
           console.log('User created successfully:', data);
           onStart(name, false); // New user
