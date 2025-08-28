@@ -32,10 +32,16 @@
           Timeout: 30
           Environment:
             Variables:
-              AWS_REGION: !Ref "AWS::Region"
               LOG_LEVEL: "DEBUG"
               OPENAI_API_KEY: !Ref OpenAIAPIKey
               S3_BUCKET_NAME: mywebavin 
+          Policies:
+            Statement:
+              - Effect: Allow
+                Action:
+                    - dynamodb:GetItem
+                    - dynamodb:PutItem
+                Resource: arn:aws:dynamodb:us-east-1:005827063017:table/users
           Events:
             health:
               Type: Api
