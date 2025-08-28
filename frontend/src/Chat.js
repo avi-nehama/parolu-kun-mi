@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { API_BASE_URL } from './constants';
 import './App.css';
 
 function Chat({ userName, selectedLanguage, motherTongue }) {
@@ -28,7 +29,7 @@ function Chat({ userName, selectedLanguage, motherTongue }) {
     setAudioUrl(null);
 
     try {
-      const response = await fetch('https://nx2ek47j8e.execute-api.us-east-1.amazonaws.com/dev/chat', {
+      const response = await fetch(`${API_BASE_URL}/chat`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -52,7 +53,7 @@ function Chat({ userName, selectedLanguage, motherTongue }) {
       // If there's an audio_filename in the response, fetch the audio file
       if (data.audio_filename) {
         try {
-          const audioResponse = await fetch(`http://localhost:8000/speech?audio_filename=${data.audio_filename}`);
+          const audioResponse = await fetch(`${API_BASE_URL}/speech?audio_filename=${data.audio_filename}`);
           
           if (audioResponse.ok) {
             const audioBlob = await audioResponse.blob();

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { API_BASE_URL } from './constants';
 import './App.css';
 
 function WelcomePage({ onStart }) {
@@ -13,10 +14,9 @@ function WelcomePage({ onStart }) {
       setError(null);
       
       try {
-        const response = await fetch('https://nx2ek47j8e.execute-api.us-east-1.amazonaws.com/dev/users', {
+        const response = await fetch(`${API_BASE_URL}/users`, {
           method: 'POST',
           mode: 'cors',
-          credentials: 'include',
           headers: {
             'Content-Type': 'application/json',
           },
