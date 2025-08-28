@@ -1,4 +1,4 @@
-import os, logging
+import os, logging, datetime
 import boto3
 from botocore.exceptions import ClientError
 from persistance.repository_base import Repository
@@ -12,6 +12,8 @@ class UsersRepo(Repository):
         self.table = self.dynamodb.Table('users')
 
     async def create(self, user: User):
+        user.created_at = datetime.now()
+        user.updated_at = datetime.now()
         self.table.put_item(Item=user.model_dump())
 
     async def get(self, user_id: str) -> User | None:
