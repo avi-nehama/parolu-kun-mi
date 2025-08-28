@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import PlainTextResponse, FileResponse
+from fastapi.responses import PlainTextResponse, FileResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import ValidationError
 import logging
 import os
 import uuid
@@ -11,6 +12,8 @@ from security.sanitizer import sanitize_json, remove_dollar_from_keys
 from tools.aws_polly_text_to_speech import synthesize_speech
 from tools.chat import get_bot_response
 from config import get_storage_backend
+from persistance.users_repo import UsersRepo
+from models.user import User
 
 # Minimal, production-friendly logging setup
 LOG_LEVEL = os.getenv("LOG_LEVEL", "DEBUG").upper()
@@ -18,8 +21,14 @@ logging.basicConfig(
     level=LOG_LEVEL,
     format="%(asctime)s %(levelname)s %(name)s %(message)s",
     datefmt="%Y-%m-%dT%H:%M:%S%z",
+    # force=True  # Force reconfiguration of logging
 )
 logger = logging.getLogger("app")
+logger.setLevel(LOG_LEVEL)  # Explicitly set logger level
+
+# Test debug logging
+logger.debug("App logger initialized at DEBUG level")
+logger.info("App logger initialized at INFO level")
 
 app = FastAPI()
 
@@ -44,6 +53,8 @@ try:
 except Exception as error:
     logger.error(f"Failed to initialize storage backend: {error}")
     raise
+
+users_repo = UsersRepo()
 
 @app.get("/", status_code=200, response_class=PlainTextResponse)
 def read_root():
@@ -127,10 +138,28 @@ async def get_speech_file(audio_filename: str):
         raise HTTPException(status_code=500, detail=f"Error retrieving file: {str(error)}")
 
 
-@app.post("/users")
+@app.post("/users", status_code=201)
 async def create_user(user: dict):
-    """Returns the chat history"""
-    return {"message": "Hello, World!"}
+    """Create a new user"""
+    try:  
+        # Set the id to be the same as the username
+        user["id"] = user.get("username", "")
+        
+        user_obj = User(**user)
+        
+        # Check if user already exists
+        existing_user = await users_repo.get(user_obj.username)
+        if existing_user:
+            return JSONResponse(
+                content={"message": "User already exists", "username": user_obj.username},
+                status_code=202
+            )
+        
+        await users_repo.create(user_obj)
+        user.pop("password")
+        return user
+    except ValidationError as e:
+        raise HTTPException(status_code=400, detail=f"Validation error: {str(e)}")
 
 @app.get("/users")
 async def get_user(username: str):
@@ -144,6 +173,7 @@ async def get_user(username: str):
         # For now, returning a mock response
         logger.info(f"Getting user information for username: {username}")
         
+        user = users_repo.get_by_username(username)
         return {
             "username": username,
             "message": f"User information for {username}",
