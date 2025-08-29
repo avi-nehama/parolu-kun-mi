@@ -14,6 +14,8 @@ from tools.chat import get_bot_response
 from config import get_storage_backend
 from persistance.users_repo import UsersRepo
 from services.users_service import UsersService, UserExistsError
+from services.user_settings_service import UserSettingsService
+from persistance.user_settings_repo import UserSettingsRepo
 
 # Minimal, production-friendly logging setup
 LOG_LEVEL = os.getenv("LOG_LEVEL", "DEBUG").upper()
@@ -55,6 +57,7 @@ except Exception as error:
     raise
 
 users_repo = UsersRepo()
+user_settings_repo = UserSettingsRepo()
 
 @app.get("/", status_code=200, response_class=PlainTextResponse)
 def read_root():
@@ -172,5 +175,14 @@ async def get_user(username: str):
         logger.exception("failed to get user information")
         raise HTTPException(status_code=500, detail=f"Error retrieving user: {str(error)}")
 
+@app.post("/user-settings", status_code=201)
+async def create_user_settings(user_settings: dict):
+    """Create user settings"""
+    try:
+        user_settings_service = UserSettingsService(user_settings_repo)
+        return await user_settings_service.create_user_settings(user_settings)
+    except Exception as error:
+        logger.exception("failed to create user settings")
+        raise HTTPException(status_code=500, detail=f"Error creating user settings: {str(error)}")
 
 handler = Mangum(app)
