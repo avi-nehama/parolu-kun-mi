@@ -1,7 +1,6 @@
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import PlainTextResponse, FileResponse, JSONResponse
+from fastapi.responses import PlainTextResponse, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import ValidationError
 import logging
 import os
 import uuid
@@ -12,8 +11,7 @@ from security.sanitizer import sanitize_json, remove_dollar_from_keys
 from tools.aws_polly_text_to_speech import synthesize_speech
 from tools.chat import get_bot_response
 from config import get_storage_backend
-from persistance.users_repo import UsersRepo
-from services.users_service import UsersService, UserExistsError
+from users.router import router as users_router
 from services.user_settings_service import UserSettingsService
 from persistance.user_settings_repo import UserSettingsRepo
 from services.session_setup_service import SessionSetupService
@@ -35,6 +33,7 @@ logger.debug("App logger initialized at DEBUG level")
 logger.info("App logger initialized at INFO level")
 
 app = FastAPI()
+app.include_router(users_router)
 
 # Configure CORS middleware
 app.add_middleware(
@@ -58,7 +57,6 @@ except Exception as error:
     logger.error(f"Failed to initialize storage backend: {error}")
     raise
 
-users_repo = UsersRepo()
 user_settings_repo = UserSettingsRepo()
 session_setup_repo = SessionSetupRepo()
 
@@ -143,40 +141,6 @@ async def get_speech_file(audio_filename: str):
         logger.exception("failed to get speech file")
         raise HTTPException(status_code=500, detail=f"Error retrieving file: {str(error)}")
 
-
-@app.post("/users", status_code=201)
-async def create_user(user: dict):
-    """Create a new user"""
-    try:  
-        users_service = UsersService(users_repo)
-        return await users_service.create_user(user)
-    except UserExistsError as e:
-        raise HTTPException(status_code=202, detail=(str(e)))
-    except ValidationError as e:
-        raise HTTPException(status_code=400, detail=f"Validation error: {str(e)}")
-
-@app.get("/users")
-async def get_user(username: str):
-    """Get user information by username query parameter"""
-    try:
-        # Validate the username parameter
-        if not username:
-            raise HTTPException(status_code=400, detail="username parameter is required")
-        
-        # Here you would typically fetch user data from your storage backend
-        # For now, returning a mock response
-        logger.info(f"Getting user information for username: {username}")
-        
-        user = users_repo.get_by_username(username)
-        return {
-            "username": username,
-            "message": f"User information for {username}",
-            "status": "found"
-        }
-        
-    except Exception as error:
-        logger.exception("failed to get user information")
-        raise HTTPException(status_code=500, detail=f"Error retrieving user: {str(error)}")
 
 @app.get("/user-settings")
 async def get_user_settings(user_id: str):

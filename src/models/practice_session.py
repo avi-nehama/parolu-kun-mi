@@ -1,9 +1,16 @@
+from enum import Enum
 from pydantic import BaseModel
 from datetime import datetime
 
-class Lesson(BaseModel):
+class PracticeSessionStatus(Enum):
+    IN_PROGRESS = "in_progress"
+    PAUSED = "paused"
+    COMPLETED = "completed"
+    
+class PracticeSession(BaseModel):
     id: str
     user_id: str
-    topic: str
-    learned_phrases: list[str]
+    session_setup_id: str
+    status: PracticeSessionStatus  
     created_at: datetime
+
