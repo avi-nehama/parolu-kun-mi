@@ -13,7 +13,7 @@
   border-radius: 15px;
   padding: 40px;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-  max-width: 600px;
+  max-width: 800px;
   width: 100%;
 }
 
@@ -466,6 +466,9 @@ textarea:disabled {
   transition: all 0.3s ease;
   text-align: left;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
 .session-option:hover {
@@ -505,10 +508,12 @@ textarea:disabled {
   line-height: 1.5;
   margin-bottom: 20px;
   font-size: 1rem;
+  flex: 1;
 }
 
 .session-footer {
   text-align: center;
+  margin-top: auto;
 }
 
 .start-session-btn {
