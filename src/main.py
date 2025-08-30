@@ -16,6 +16,8 @@ from persistance.users_repo import UsersRepo
 from services.users_service import UsersService, UserExistsError
 from services.user_settings_service import UserSettingsService
 from persistance.user_settings_repo import UserSettingsRepo
+from services.session_setup_service import SessionSetupService
+from persistance.session_setup_repo import SessionSetupRepo
 
 # Minimal, production-friendly logging setup
 LOG_LEVEL = os.getenv("LOG_LEVEL", "DEBUG").upper()
@@ -58,6 +60,7 @@ except Exception as error:
 
 users_repo = UsersRepo()
 user_settings_repo = UserSettingsRepo()
+session_setup_repo = SessionSetupRepo()
 
 @app.get("/", status_code=200, response_class=PlainTextResponse)
 def read_root():
@@ -175,7 +178,7 @@ async def get_user(username: str):
         logger.exception("failed to get user information")
         raise HTTPException(status_code=500, detail=f"Error retrieving user: {str(error)}")
 
-@app.post("/user-settings", status_code=201)
+@app.put("/user-settings", status_code=201)
 async def create_user_settings(user_settings: dict):
     """Create user settings"""
     try:
@@ -184,5 +187,11 @@ async def create_user_settings(user_settings: dict):
     except Exception as error:
         logger.exception("failed to create user settings")
         raise HTTPException(status_code=500, detail=f"Error creating user settings: {str(error)}")
+
+@app.get("/session-setups", status_code=200)
+async def get_session_setups():
+    """Get all session setups"""
+    session_setup_service = SessionSetupService(session_setup_repo)
+    return await session_setup_service.get_all_session_setups()
 
 handler = Mangum(app)
