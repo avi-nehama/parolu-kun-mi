@@ -8,6 +8,19 @@ class SessionSetupService:
     def __init__(self, session_setup_repo: SessionSetupRepo):
         self.session_setup_repo = session_setup_repo
 
+    async def create_session_setup(self, level: str, title: str, description: str, system_prompt: str) -> SessionSetup:
+        """Create a new session setup"""
+        session_setup = SessionSetup(
+            id=str(uuid.uuid4()),
+            level=level,
+            title=title,
+            description=description,
+            system_prompt=system_prompt
+        )
+        
+        await self.session_setup_repo.create(session_setup)
+        return session_setup
+
     async def get_session_setup(self, session_setup_id: str) -> Optional[SessionSetup]:
         """Get session setup by ID"""
         return await self.session_setup_repo.get(session_setup_id)

@@ -11,6 +11,11 @@ class SessionSetupRepo(Repository):
         self.dynamodb = boto3.resource("dynamodb", region_name=os.getenv("AWS_REGION"))
         self.table = self.dynamodb.Table('session_setups')
 
+    async def create(self, session_setup: SessionSetup):
+        """Create a new session setup record"""
+        self.table.put_item(Item=session_setup.model_dump())
+        logger.info(f"Session setup created with id: {session_setup.id}")
+
     async def get(self, session_setup_id: str) -> SessionSetup | None:
         """Get session setup by ID"""
         resp = self.table.get_item(Key={"id": session_setup_id})

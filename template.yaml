@@ -41,7 +41,9 @@
                 Action:
                     - dynamodb:GetItem
                     - dynamodb:PutItem
-                Resource: arn:aws:dynamodb:us-east-1:005827063017:table/users
+                Resource: 
+                  - arn:aws:dynamodb:us-east-1:005827063017:table/users
+                  - arn:aws:dynamodb:us-east-1:005827063017:table/session_setups
           Events:
             health:
               Type: Api
@@ -68,6 +70,13 @@
               Type: Api
               Properties:
                 Path: /users
+                Method: GET
+                RestApiId: !
+                  Ref:  MyApi
+            SessionSetupsGet:
+              Type: Api
+              Properties:
+                Path: /session-setups
                 Method: GET
                 RestApiId: !
                   Ref:  MyApi

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { API_BASE_URL } from './constants';
 import './App.css';
 
-function WelcomePage({ onStart }) {
+function SignInPage({ onStart }) {
   const [name, setName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -99,4 +99,4 @@ function WelcomePage({ onStart }) {
   );
 }
 
-export default WelcomePage;
+export default SignInPage;

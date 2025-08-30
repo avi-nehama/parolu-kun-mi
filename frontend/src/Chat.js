@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import { API_BASE_URL } from './constants';
 import './App.css';
 
-function Chat({ userName, selectedLanguage, motherTongue, isExistingUser }) {
+function Chat({ userName, selectedLanguage, motherTongue, selectedSession, isExistingUser }) {
   const [text, setText] = useState('');
   const [isChatLoading, setIsChatLoading] = useState(false);
   const [chatResponse, setChatResponse] = useState(null);
@@ -113,13 +113,19 @@ function Chat({ userName, selectedLanguage, motherTongue, isExistingUser }) {
       
       <div className="header">
         <img src="/parolu.svg" alt="Parolu Logo" className="logo" width="300"/>
-        <h1>Parolu: some text here...</h1>
+        <h1>Parolu: {selectedSession ? selectedSession.title : 'Language Learning'}</h1>
         {userName && <p className="user-greeting">Hello, {userName}!</p>}
         {motherTongue && selectedLanguage && (
           <p className="language-display">
             Learning: {selectedLanguage.charAt(0).toUpperCase() + selectedLanguage.slice(1)} 
             (Native: {motherTongue.charAt(0).toUpperCase() + motherTongue.slice(1)})
           </p>
+        )}
+        {selectedSession && (
+          <div className="session-info">
+            <span className="session-level-badge">{selectedSession.level}</span>
+            <p className="session-description-text">{selectedSession.description}</p>
+          </div>
         )}
       </div>
       <div className="input-section">

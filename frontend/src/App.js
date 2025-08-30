@@ -1,23 +1,28 @@
 import React, { useState } from 'react';
-import WelcomePage from './WelcomePage';
+import SignInPage from './SignInPage';
 import MotherTongueSelection from './MotherTongueSelection';
 import PracticeLanguageSelection from './PracticeLanguageSelection';
+import Lobby from './Lobby';
 import Chat from './Chat';
 import './App.css';
 
 function App() {
-  const [currentPage, setCurrentPage] = useState('welcome');
+  const [currentPage, setCurrentPage] = useState('signIn');
   const [userName, setUserName] = useState('');
   const [motherTongue, setMotherTongue] = useState('');
   const [practiceLanguage, setPracticeLanguage] = useState('');
+  const [selectedSession, setSelectedSession] = useState(null);
   const [isExistingUser, setIsExistingUser] = useState(false);
 
   const handleStart = (name, existingUser = false) => {
     setUserName(name);
     setIsExistingUser(existingUser);
     if (existingUser) {
-      // Skip to chat page for existing users
-      setCurrentPage('chat');
+      // For existing users, go directly to lobby with default language preferences
+      // They can update their preferences later if needed
+      setMotherTongue('English'); // Default mother tongue
+      setPracticeLanguage('Spanish'); // Default practice language
+      setCurrentPage('lobby');
     } else {
       setCurrentPage('motherTongue');
     }
@@ -30,13 +35,18 @@ function App() {
 
   const handlePracticeLanguageSelect = (language) => {
     setPracticeLanguage(language);
+    setCurrentPage('lobby');
+  };
+
+  const handleSessionSelect = (session) => {
+    setSelectedSession(session);
     setCurrentPage('chat');
   };
 
   return (
     <div className="App">
-      {currentPage === 'welcome' ? (
-        <WelcomePage onStart={handleStart} />
+      {currentPage === 'signIn' ? (
+        <SignInPage onStart={handleStart} />
       ) : currentPage === 'motherTongue' ? (
         <MotherTongueSelection userName={userName} onLanguageSelect={handleMotherTongueSelect} />
       ) : currentPage === 'practiceLanguage' ? (
@@ -45,11 +55,19 @@ function App() {
           motherTongue={motherTongue} 
           onLanguageSelect={handlePracticeLanguageSelect} 
         />
+      ) : currentPage === 'lobby' ? (
+        <Lobby 
+          userName={userName} 
+          motherTongue={motherTongue} 
+          practiceLanguage={practiceLanguage}
+          onSessionSelect={handleSessionSelect}
+        />
       ) : (
         <Chat 
           userName={userName} 
           selectedLanguage={practiceLanguage} 
           motherTongue={motherTongue}
+          selectedSession={selectedSession}
           isExistingUser={isExistingUser}
         />
       )}
