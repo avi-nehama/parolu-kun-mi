@@ -178,6 +178,30 @@ async def get_user(username: str):
         logger.exception("failed to get user information")
         raise HTTPException(status_code=500, detail=f"Error retrieving user: {str(error)}")
 
+@app.get("/user-settings")
+async def get_user_settings(user_id: str):
+    """Get user settings by user ID"""
+    try:
+        # Validate the user_id parameter
+        if not user_id:
+            raise HTTPException(status_code=400, detail="user_id parameter is required")
+        
+        logger.info(f"Getting user settings for user_id: {user_id}")
+        
+        user_settings_service = UserSettingsService(user_settings_repo)
+        user_settings = await user_settings_service.get_user_settings(user_id)
+        
+        if user_settings:
+            return user_settings
+        else:
+            raise HTTPException(status_code=404, detail=f"User settings not found for user_id: {user_id}")
+        
+    except HTTPException:
+        raise
+    except Exception as error:
+        logger.exception("failed to get user settings")
+        raise HTTPException(status_code=500, detail=f"Error retrieving user settings: {str(error)}")
+
 @app.put("/user-settings", status_code=201)
 async def create_user_settings(user_settings: dict):
     """Create user settings"""
