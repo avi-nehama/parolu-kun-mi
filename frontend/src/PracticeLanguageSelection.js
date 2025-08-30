@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
+import { API_BASE_URL } from './constants';
 import './App.css';
 
 function PracticeLanguageSelection({ userName, motherTongue, onLanguageSelect }) {
   const [selectedLanguage, setSelectedLanguage] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
 
   const languages = [
     // { code: 'english', name: 'English', flag: "🇬🇧" },
@@ -13,11 +16,45 @@ function PracticeLanguageSelection({ userName, motherTongue, onLanguageSelect })
 
   const handleLanguageSelect = (languageCode) => {
     setSelectedLanguage(languageCode);
+    setError(null); // Clear any previous errors
   };
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     if (selectedLanguage) {
-      onLanguageSelect(selectedLanguage);
+      setIsLoading(true);
+      setError(null);
+      
+      try {
+        // Update user settings with the selected practice language
+        const userSettings = {
+          user_id: userName, // Using username as user_id
+          mother_tongue: motherTongue,
+          practice_language: selectedLanguage,
+          gender: 'not_specified' // Keep existing value
+        };
+
+        const response = await fetch(`${API_BASE_URL}/user-settings`, {
+          method: 'PUT',
+          mode: 'cors',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(userSettings),
+        });
+
+        if (response.ok) {
+          console.log('User settings updated successfully');
+          onLanguageSelect(selectedLanguage);
+        } else {
+          const errorData = await response.json();
+          throw new Error(errorData.detail || 'Failed to update user settings');
+        }
+      } catch (err) {
+        console.error('Error updating user settings:', err);
+        setError(err.message);
+      } finally {
+        setIsLoading(false);
+      }
     }
   };
 
@@ -38,7 +75,7 @@ function PracticeLanguageSelection({ userName, motherTongue, onLanguageSelect })
                 key={language.code}
                 className={`language-option ${selectedLanguage === language.code ? 'selected' : ''} ${language.code === motherTongue ? 'disabled' : ''}`}
                 onClick={() => language.code !== motherTongue && handleLanguageSelect(language.code)}
-                disabled={language.code === motherTongue}
+                disabled={language.code === motherTongue || isLoading}
               >
                 <span className="language-flag">{language.flag}</span>
                 <span className="language-name">{language.name}</span>
@@ -47,14 +84,20 @@ function PracticeLanguageSelection({ userName, motherTongue, onLanguageSelect })
             ))}
           </div>
           
+          {error && (
+            <div className="error">
+              <p>{error}</p>
+            </div>
+          )}
+          
           <div className="button-group">
             <button 
               type="button" 
               className="continue-btn"
               onClick={handleContinue}
-              disabled={!selectedLanguage}
+              disabled={!selectedLanguage || isLoading}
             >
-              Start Learning
+              {isLoading ? 'Saving...' : 'Start Learning'}
             </button>
           </div>
         </div>

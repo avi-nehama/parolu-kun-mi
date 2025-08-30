@@ -207,7 +207,12 @@ async def create_user_settings(user_settings: dict):
     """Create user settings"""
     try:
         user_settings_service = UserSettingsService(user_settings_repo)
-        return await user_settings_service.create_user_settings(user_settings)
+        return await user_settings_service.create_user_settings(
+            user_id=user_settings.get("user_id"),
+            mother_tongue=user_settings.get("mother_tongue"),
+            practice_language=user_settings.get("practice_language"),
+            gender=user_settings.get("gender", "not_specified")
+        )
     except Exception as error:
         logger.exception("failed to create user settings")
         raise HTTPException(status_code=500, detail=f"Error creating user settings: {str(error)}")

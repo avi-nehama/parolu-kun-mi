@@ -13,8 +13,6 @@ class UserSettingsRepo(Repository):
 
     async def create(self, user_settings: UserSettings):
         """Create a new user settings record"""
-        user_settings.created_at = datetime.datetime.now()
-        user_settings.updated_at = datetime.datetime.now()
         self.table.put_item(Item=user_settings.model_dump())
         logger.info(f"User settings created for user: {user_settings.user_id}")
 

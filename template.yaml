@@ -15,7 +15,7 @@
         Properties:
           StageName: dev
           Cors:
-            AllowMethods: "'POST, GET, OPTIONS'"
+            AllowMethods: "'POST, GET, PUT, OPTIONS'"
             AllowHeaders: "'*'"
             AllowOrigin: "'*'"
             MaxAge: "'600'"
@@ -44,6 +44,7 @@
                 Resource: 
                   - arn:aws:dynamodb:us-east-1:005827063017:table/users
                   - arn:aws:dynamodb:us-east-1:005827063017:table/session_setups
+                  - arn:aws:dynamodb:us-east-1:005827063017:table/user_settings
           Events:
             health:
               Type: Api
@@ -78,6 +79,20 @@
               Properties:
                 Path: /session-setups
                 Method: GET
+                RestApiId: !
+                  Ref:  MyApi
+            UserSettingsGet:
+              Type: Api
+              Properties:
+                Path: /user-settings
+                Method: GET
+                RestApiId: !
+                  Ref:  MyApi
+            UserSettingsPut:
+              Type: Api
+              Properties:
+                Path: /user-settings
+                Method: PUT
                 RestApiId: !
                   Ref:  MyApi
             Speech:

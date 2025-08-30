@@ -11,8 +11,8 @@ class UserSettingsService:
         """Create new user settings"""
         user_settings = UserSettings(
             user_id=user_id,
-            mother_tongue=mother_tongue,
-            practice_language=practice_language,
+            mother_tongue=mother_tongue.capitalize(),
+            practice_language=practice_language.capitalize(),
             gender=gender
         )
         
