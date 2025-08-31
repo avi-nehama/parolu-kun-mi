@@ -16,6 +16,8 @@ from services.user_settings_service import UserSettingsService
 from persistance.user_settings_repo import UserSettingsRepo
 from services.session_setup_service import SessionSetupService
 from persistance.session_setup_repo import SessionSetupRepo
+from services.practice_session_service import PracticeSessionService
+from persistance.practice_session_repo import PracticeSessionRepo
 
 # Minimal, production-friendly logging setup
 LOG_LEVEL = os.getenv("LOG_LEVEL", "DEBUG").upper()
@@ -59,6 +61,7 @@ except Exception as error:
 
 user_settings_repo = UserSettingsRepo()
 session_setup_repo = SessionSetupRepo()
+practice_session_repo = PracticeSessionRepo()
 
 @app.get("/", status_code=200, response_class=PlainTextResponse)
 def read_root():
@@ -186,5 +189,73 @@ async def get_session_setups():
     """Get all session setups"""
     session_setup_service = SessionSetupService(session_setup_repo)
     return await session_setup_service.get_all_session_setups()
+
+@app.post("/practice-sessions", status_code=201)
+async def create_practice_session(practice_session_data: dict):
+    """Create a new practice session"""
+    try:
+        # Validate required fields
+        user_id = practice_session_data.get("user_id")
+        session_setup_id = practice_session_data.get("session_setup_id")
+        
+        if not user_id:
+            raise HTTPException(status_code=400, detail="user_id is required")
+        if not session_setup_id:
+            raise HTTPException(status_code=400, detail="session_setup_id is required")
+        
+        logger.info(f"Creating practice session for user_id: {user_id}, session_setup_id: {session_setup_id}")
+        
+        practice_session_service = PracticeSessionService(practice_session_repo)
+        practice_session = await practice_session_service.create_practice_session(user_id, session_setup_id)
+        
+        return practice_session
+        
+    except HTTPException:
+        raise
+    except Exception as error:
+        logger.exception("failed to create practice session")
+        raise HTTPException(status_code=500, detail=f"Error creating practice session: {str(error)}")
+
+@app.get("/practice-sessions")
+async def get_practice_sessions(user_id: str = None):
+    """Get practice sessions with optional filtering"""
+    try:
+        practice_session_service = PracticeSessionService(practice_session_repo)
+        
+        if user_id:
+            # Get practice sessions for a specific user
+            logger.info(f"Getting practice sessions for user_id: {user_id}")
+            return await practice_session_service.get_practice_sessions_by_user(user_id)
+        else:
+            raise HTTPException(status_code=400, detail="At least one filter parameter (user_id, session_setup_id, or status) is required")
+        
+    except HTTPException:
+        raise
+    except Exception as error:
+        logger.exception("failed to get practice sessions")
+        raise HTTPException(status_code=500, detail=f"Error retrieving practice sessions: {str(error)}")
+
+@app.get("/practice-sessions/{practice_session_id}")
+async def get_practice_session(practice_session_id: str):
+    """Get a specific practice session by ID"""
+    try:
+        if not practice_session_id:
+            raise HTTPException(status_code=400, detail="practice_session_id is required")
+        
+        logger.info(f"Getting practice session with id: {practice_session_id}")
+        
+        practice_session_service = PracticeSessionService(practice_session_repo)
+        practice_session = await practice_session_service.get_practice_session(practice_session_id)
+        
+        if practice_session:
+            return practice_session
+        else:
+            raise HTTPException(status_code=404, detail=f"Practice session not found with id: {practice_session_id}")
+        
+    except HTTPException:
+        raise
+    except Exception as error:
+        logger.exception("failed to get practice session")
+        raise HTTPException(status_code=500, detail=f"Error retrieving practice session: {str(error)}")
 
 handler = Mangum(app)

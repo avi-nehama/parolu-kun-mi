@@ -27,6 +27,7 @@ langchain[openai]==0.3.27
 # Testing
 pytest
 pytest-asyncio
+pytest-env
 
 
 # Development tools
