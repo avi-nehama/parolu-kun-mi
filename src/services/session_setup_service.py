@@ -33,10 +33,6 @@ class SessionSetupService:
         """Get all session setups"""
         return await self.session_setup_repo.get_all()
 
-    async def get_session_setup_by_title(self, title: str) -> Optional[SessionSetup]:
-        """Get session setup by title"""
-        return await self.session_setup_repo.get_by_title(title)
-
     async def create_default_session_setups(self):
         """Create default session setups for different levels"""
         default_setups = [

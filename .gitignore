@@ -81,5 +81,8 @@ cython_debug/
 # PyPI configuration file
 .pypirc
 
+# SAM build directory
+.aws-sam/
+
 # SAM local environment variables
 locals.json

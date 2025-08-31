@@ -18,6 +18,7 @@ from services.session_setup_service import SessionSetupService
 from persistance.session_setup_repo import SessionSetupRepo
 from services.practice_session_service import PracticeSessionService
 from persistance.practice_session_repo import PracticeSessionRepo
+from persistance.users_repo import UsersRepo
 
 # Minimal, production-friendly logging setup
 LOG_LEVEL = os.getenv("LOG_LEVEL", "DEBUG").upper()
@@ -59,6 +60,7 @@ except Exception as error:
     logger.error(f"Failed to initialize storage backend: {error}")
     raise
 
+users_repo = UsersRepo()
 user_settings_repo = UserSettingsRepo()
 session_setup_repo = SessionSetupRepo()
 practice_session_repo = PracticeSessionRepo()
@@ -205,13 +207,15 @@ async def create_practice_session(practice_session_data: dict):
         
         logger.info(f"Creating practice session for user_id: {user_id}, session_setup_id: {session_setup_id}")
         
-        practice_session_service = PracticeSessionService(practice_session_repo)
+        practice_session_service = PracticeSessionService(practice_session_repo, users_repo)
         practice_session = await practice_session_service.create_practice_session(user_id, session_setup_id)
         
         return practice_session
         
     except HTTPException:
         raise
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=f"Error creating practice session: {str(error)}")
     except Exception as error:
         logger.exception("failed to create practice session")
         raise HTTPException(status_code=500, detail=f"Error creating practice session: {str(error)}")
@@ -220,7 +224,7 @@ async def create_practice_session(practice_session_data: dict):
 async def get_practice_sessions(user_id: str = None):
     """Get practice sessions with optional filtering"""
     try:
-        practice_session_service = PracticeSessionService(practice_session_repo)
+        practice_session_service = PracticeSessionService(practice_session_repo, users_repo)
         
         if user_id:
             # Get practice sessions for a specific user

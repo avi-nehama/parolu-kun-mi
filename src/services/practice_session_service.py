@@ -1,16 +1,23 @@
 from persistance.practice_session_repo import PracticeSessionRepo
 from models.practice_session import PracticeSession, PracticeSessionStatus
+from persistance.users_repo import UsersRepo
 from typing import Optional, List
 import uuid
 from datetime import datetime
 
 
 class PracticeSessionService:
-    def __init__(self, practice_session_repo: PracticeSessionRepo):
+    def __init__(self, practice_session_repo: PracticeSessionRepo,users_repo: UsersRepo):
         self.practice_session_repo = practice_session_repo
+        self.users_repo = users_repo
 
     async def create_practice_session(self, user_id: str, session_setup_id: str) -> PracticeSession:
         """Create a new practice session"""
+
+        user = await self.users_repo.get(user_id)
+        if not user:
+            raise ValueError(f"User {user_id} not found")
+        
         practice_session = PracticeSession(
             id=str(uuid.uuid4()),
             user_id=user_id,
