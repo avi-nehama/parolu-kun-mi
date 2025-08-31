@@ -248,7 +248,7 @@ async def get_practice_session(practice_session_id: str):
         
         logger.info(f"Getting practice session with id: {practice_session_id}")
         
-        practice_session_service = PracticeSessionService(practice_session_repo)
+        practice_session_service = PracticeSessionService(practice_session_repo, users_repo)
         practice_session = await practice_session_service.get_practice_session(practice_session_id)
         
         if practice_session:

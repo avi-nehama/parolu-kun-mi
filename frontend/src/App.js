@@ -43,6 +43,10 @@ function App() {
     setCurrentPage('chat');
   };
 
+  const handleBackToLobby = () => {
+    setCurrentPage('lobby');
+  };
+
   return (
     <div className="App">
       {currentPage === 'signIn' ? (
@@ -69,6 +73,7 @@ function App() {
           motherTongue={motherTongue}
           selectedSession={selectedSession}
           isExistingUser={isExistingUser}
+          onBackToLobby={handleBackToLobby}
         />
       )}
     </div>

@@ -6,7 +6,8 @@ class SessionSetup(BaseModel):
     title: str
     description: str
     _system_prompt: str = PrivateAttr()
-    starting_message: str
+    starting_message_eng: str
+    starting_message_ger: str
 
     def __init__(self, **data):
         super().__init__(**data)
