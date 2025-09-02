@@ -32,6 +32,13 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, isExi
     }
   }, [showWelcomeBack]);
 
+  // Initialize chatResponse with starting_message_ger when component loads
+  React.useEffect(() => {
+    if (selectedSession && selectedSession.starting_message_ger) {
+      setChatResponse(selectedSession.starting_message_ger);
+    }
+  }, [selectedSession]);
+
   const handleGetReply = async () => {
     if (!text.trim()) {
       setError('Please enter some text first');
@@ -101,11 +108,22 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, isExi
 
   return (
     <div className="App">
-      {/* Back to Lobby Button - Outside Container */}
-      <div className="top-navigation">
-        <button className="back-to-lobby-btn" onClick={onBackToLobby}>
-          ← Back to Lobby
-        </button>
+      {/* Top Navigation Strip */}
+      <div className="top-nav-strip">
+        <div className="nav-content">
+          <button className="back-to-lobby-btn" onClick={onBackToLobby}>
+            ← Back to Lobby
+          </button>
+          <div className="user-info">
+            <span className="user-name">{userName}</span>
+          </div>
+          {motherTongue && selectedLanguage && (
+            <div className="nav-language-display">
+              Learning: {selectedLanguage.charAt(0).toUpperCase() + selectedLanguage.slice(1)} 
+              (Native: {motherTongue.charAt(0).toUpperCase() + motherTongue.slice(1)})
+            </div>
+          )}
+        </div>
       </div>
       
       <div className="container">
@@ -120,18 +138,12 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, isExi
         )}
         
         <div className="header">
-          <h1>Parolu: {selectedSession ? selectedSession.title : 'Language Learning'}</h1>
-          {motherTongue && selectedLanguage && (
-            <p className="language-display">
-              Learning: {selectedLanguage.charAt(0).toUpperCase() + selectedLanguage.slice(1)} 
-              (Native: {motherTongue.charAt(0).toUpperCase() + motherTongue.slice(1)})
-            </p>
-          )}
-          {selectedSession && (
-            <div className="session-info">
+          <div className="header-content">
+            <h1>Parolu: {selectedSession ? selectedSession.title : 'Language Learning'}</h1>
+            {selectedSession && (
               <span className="session-level-badge">{selectedSession.level}</span>
-            </div>
-          )}
+            )}
+          </div>
         </div>
         
         <div className="chat-layout">
@@ -188,7 +200,15 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, isExi
                 id="textInput"
                 value={text}
                 onChange={handleTextChange}
-                placeholder="Type your text here..."
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    if (text.trim() && !isChatLoading) {
+                      handleGetReply();
+                    }
+                  }
+                }}
+                placeholder="Type your text here... (Press Enter to send)"
                 rows="2"
                 cols="50"
                 maxLength="50"
@@ -197,16 +217,6 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, isExi
               <div className="char-counter">
                 {text.length}/50 characters
               </div>
-            </div>
-            <div className="button-group">
-              <button 
-                type="button" 
-                className="chat-btn"
-                onClick={handleGetReply}
-                disabled={isChatLoading}
-              >
-                {isChatLoading ? 'Getting Reply...' : 'Get Reply'}
-              </button>
             </div>
           </div>
         </div>
