@@ -120,9 +120,7 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, isExi
         )}
         
         <div className="header">
-          <img src="/parolu.svg" alt="Parolu Logo" className="logo" width="300"/>
           <h1>Parolu: {selectedSession ? selectedSession.title : 'Language Learning'}</h1>
-          {userName && <p className="user-greeting">Hello, {userName}!</p>}
           {motherTongue && selectedLanguage && (
             <p className="language-display">
               Learning: {selectedLanguage.charAt(0).toUpperCase() + selectedLanguage.slice(1)} 
@@ -132,81 +130,86 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, isExi
           {selectedSession && (
             <div className="session-info">
               <span className="session-level-badge">{selectedSession.level}</span>
-              <p className="session-description-text">{selectedSession.description}</p>
-              {selectedSession.starting_message_eng && (
-                <div className="starting-message">
-                  <p className="starting-message-text">
-                    {selectedSession.starting_message_ger }
-                  </p>
-                </div>
-              )}
             </div>
           )}
         </div>
         
-        <div className="input-section">
-          <div className="input-group">
-            <label htmlFor="textInput">Enter your text:</label>
-            <textarea
-              id="textInput"
-              value={text}
-              onChange={handleTextChange}
-              placeholder="Type your text here..."
-              rows="2"
-              cols="50"
-              maxLength="50"
-              disabled={isChatLoading}
-            />
-            <div className="char-counter">
-              {text.length}/50 characters
+        <div className="chat-layout">
+          <div className="chat-response-section">
+            {error && (
+              <div className="error">
+                <h3>Error:</h3>
+                <p>{error}</p>
+              </div>
+            )}
+            
+            <div className="chat-response">
+              <img src="/parolu.svg" alt="Parolu Logo" className="logo" width="300"/>
+              {chatResponse ? (
+                <>
+                  <div className="response-content">
+                    <p>{chatResponse}</p>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <h3>Welcome to Your Language Session! 👋</h3>
+                  <div className="response-content welcome-message">
+                    <p>Ready to practice {selectedLanguage}? Type your message in the input field on the right and I'll help you learn!</p>
+                  </div>
+                </>
+              )}
             </div>
+
+            {audioUrl && (
+              <div className="audio-player">
+                <h3>Listen to Reply:</h3>
+                <audio ref={audioRef} controls className="audio-element">
+                  <source src={audioUrl} type="audio/mpeg" />
+                  Your browser does not support the audio element.
+                </audio>
+                <div className="audio-actions">
+                  <a 
+                    href={audioUrl} 
+                    download="teacher-reply.mp3"
+                    className="download-btn"
+                  >
+                    Download Audio
+                  </a>
+                </div>
+              </div>
+            )}
           </div>
-          <div className="button-group">
-            <button 
-              type="button" 
-              className="chat-btn"
-              onClick={handleGetReply}
-              disabled={isChatLoading}
-            >
-              {isChatLoading ? 'Getting Reply...' : 'Get Reply'}
-            </button>
+          
+          <div className="input-section">
+            <div className="input-group">
+              <label htmlFor="textInput">Enter your text:</label>
+              <textarea
+                id="textInput"
+                value={text}
+                onChange={handleTextChange}
+                placeholder="Type your text here..."
+                rows="2"
+                cols="50"
+                maxLength="50"
+                disabled={isChatLoading}
+              />
+              <div className="char-counter">
+                {text.length}/50 characters
+              </div>
+            </div>
+            <div className="button-group">
+              <button 
+                type="button" 
+                className="chat-btn"
+                onClick={handleGetReply}
+                disabled={isChatLoading}
+              >
+                {isChatLoading ? 'Getting Reply...' : 'Get Reply'}
+              </button>
+            </div>
           </div>
         </div>
-        
-        {error && (
-          <div className="error">
-            <h3>Error:</h3>
-            <p>{error}</p>
-          </div>
-        )}
-        
-        {chatResponse && (
-          <div className="chat-response">
-            <h3>Teacher's Reply:</h3>
-            <div className="response-content">
-              <p>{chatResponse}</p>
-            </div>
-          </div>
-        )}
-
-        {audioUrl && (
-          <div className="audio-player">
-            <h3>Listen to Reply:</h3>
-            <audio ref={audioRef} controls className="audio-element">
-              <source src={audioUrl} type="audio/mpeg" />
-              Your browser does not support the audio element.
-            </audio>
-            <div className="audio-actions">
-              <a 
-                href={audioUrl} 
-                download="teacher-reply.mp3"
-                className="download-btn"
-              >
-                Download Audio
-              </a>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );
