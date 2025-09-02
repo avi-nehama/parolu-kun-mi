@@ -5,11 +5,13 @@ import './App.css';
 function Chat({ userName, selectedLanguage, motherTongue, selectedSession, isExistingUser, onBackToLobby }) {
   const [text, setText] = useState('');
   const [isChatLoading, setIsChatLoading] = useState(false);
-  const [chatResponse, setChatResponse] = useState(null);
   const [audioUrl, setAudioUrl] = useState(null);
   const [error, setError] = useState(null);
   const [showWelcomeBack, setShowWelcomeBack] = useState(isExistingUser);
+  const [userMessages, setUserMessages] = useState([]);
+  const [teacherResponses, setTeacherResponses] = useState([]);
   const audioRef = useRef(null);
+  const chatMessagesRef = useRef(null);
 
   const handleTextChange = (e) => {
     const newValue = e.target.value;
@@ -22,6 +24,13 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, isExi
     setShowWelcomeBack(false);
   };
 
+  // Function to scroll chat to bottom
+  const scrollToBottom = () => {
+    if (chatMessagesRef.current) {
+      chatMessagesRef.current.scrollTop = chatMessagesRef.current.scrollHeight;
+    }
+  };
+
   // Auto-hide toast after 5 seconds
   React.useEffect(() => {
     if (showWelcomeBack) {
@@ -32,12 +41,23 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, isExi
     }
   }, [showWelcomeBack]);
 
-  // Initialize chatResponse with starting_message_ger when component loads
+  // Initialize teacher responses with starting_message_ger when component loads
   React.useEffect(() => {
     if (selectedSession && selectedSession.starting_message_ger) {
-      setChatResponse(selectedSession.starting_message_ger);
+      const initialResponse = {
+        id: Date.now(),
+        text: selectedSession.starting_message_ger,
+        timestamp: new Date(),
+        audioFilename: null
+      };
+      setTeacherResponses([initialResponse]);
     }
   }, [selectedSession]);
+
+  // Scroll to bottom whenever messages change
+  React.useEffect(() => {
+    scrollToBottom();
+  }, [userMessages, teacherResponses]);
 
   const handleGetReply = async () => {
     if (!text.trim()) {
@@ -45,9 +65,16 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, isExi
       return;
     }
 
+    // Add user message to chat
+    const userMessage = {
+      id: Date.now(),
+      text: text.trim(),
+      timestamp: new Date()
+    };
+    setUserMessages(prev => [...prev, userMessage]);
+
     setIsChatLoading(true);
     setError(null);
-    setChatResponse(null);
     setAudioUrl(null);
 
     try {
@@ -68,7 +95,15 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, isExi
       
       // Extract the text field from the response
       const responseText = data.text || data;
-      setChatResponse(responseText);
+      
+      // Add teacher response to chat
+      const teacherResponse = {
+        id: Date.now(),
+        text: responseText,
+        timestamp: new Date(),
+        audioFilename: data.audio_filename || null
+      };
+      setTeacherResponses(prev => [...prev, teacherResponse]);
       
       console.log('Chat response received:', data);
 
@@ -103,6 +138,7 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, isExi
       console.error('Error getting chat reply:', err);
     } finally {
       setIsChatLoading(false);
+      setText(''); // Clear the input after sending
     }
   };
 
@@ -147,35 +183,61 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, isExi
         </div>
         
         <div className="chat-layout">
-          <div className="chat-response-section">
+          <div className="chat-messages" ref={chatMessagesRef}>
             {error && (
-              <div className="error">
-                <h3>Error:</h3>
+              <div className="error-message">
                 <p>{error}</p>
               </div>
             )}
             
-            <div className="chat-response">
-              <img src="/parolu.svg" alt="Parolu Logo" className="logo" width="300"/>
-              {chatResponse ? (
-                <>
-                  <div className="response-content">
-                    <p>{chatResponse}</p>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <h3>Welcome to Your Language Session! 👋</h3>
-                  <div className="response-content welcome-message">
-                    <p>Ready to practice {selectedLanguage}? Type your message in the input field on the right and I'll help you learn!</p>
-                  </div>
-                </>
-              )}
-            </div>
+            {/* All Messages Sorted by Timestamp */}
+            {(() => {
+              // Create welcome message if no responses exist
+              const welcomeMessage = teacherResponses.length === 0 ? {
+                id: 'welcome',
+                text: `Welcome to Your Language Session! 👋\n\nReady to practice ${selectedLanguage}? Type your message below and I'll help you learn!`,
+                timestamp: new Date(0), // Set to earliest time
+                type: 'welcome'
+              } : null;
+              
+              // Combine all messages including welcome
+              const allMessages = [
+                ...(welcomeMessage ? [welcomeMessage] : []),
+                ...userMessages,
+                ...teacherResponses
+              ];
+              
+              // Sort by timestamp (now properly sorting Date objects)
+              return allMessages
+                .sort((a, b) => a.timestamp - b.timestamp)
+                .map((message) => {
+                  if (message.type === 'welcome') {
+                    return (
+                      <div key={message.id} className="teacher-message-bubble">
+                        <h3>Welcome to Your Language Session! 👋</h3>
+                        <div className="message-content welcome-message">
+                          <p>Ready to practice {selectedLanguage}? Type your message below and I'll help you learn!</p>
+                        </div>
+                      </div>
+                    );
+                  }
+                  
+                  const isUserMessage = userMessages.some(um => um.id === message.id);
+                  return (
+                    <div key={message.id} className={isUserMessage ? "user-message-bubble" : "teacher-message-bubble"}>
+                      <div className="message-content">
+                        <p>{message.text}</p>
+                      </div>
+                      <div className="message-timestamp">{message.timestamp.toLocaleTimeString()}</div>
+                    </div>
+                  );
+                });
+            })()}
 
-            {audioUrl && (
-              <div className="audio-player">
-                <h3>Listen to Reply:</h3>
+            {/* Audio for latest teacher response */}
+            {teacherResponses.length > 0 && teacherResponses[teacherResponses.length - 1].audioFilename && audioUrl && (
+              <div className="audio-message-bubble">
+                <h4>Listen to Reply:</h4>
                 <audio ref={audioRef} controls className="audio-element">
                   <source src={audioUrl} type="audio/mpeg" />
                   Your browser does not support the audio element.
@@ -193,9 +255,8 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, isExi
             )}
           </div>
           
-          <div className="input-section">
-            <div className="input-group">
-              <label htmlFor="textInput">Enter your text:</label>
+          <div className="chat-input-section">
+            <div className="input-container">
               <textarea
                 id="textInput"
                 value={text}
@@ -208,14 +269,13 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, isExi
                     }
                   }
                 }}
-                placeholder="Type your text here... (Press Enter to send)"
-                rows="2"
-                cols="50"
+                placeholder="Type a message..."
+                rows="1"
                 maxLength="50"
                 disabled={isChatLoading}
               />
               <div className="char-counter">
-                {text.length}/50 characters
+                {text.length}/50
               </div>
             </div>
           </div>

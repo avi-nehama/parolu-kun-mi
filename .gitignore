@@ -19,6 +19,7 @@ share/python-wheels/
 *.egg
 MANIFEST
 __pycache__/
+out.json
 
 # PyInstaller
 #  Usually these files are written by a python script from a template
