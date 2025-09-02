@@ -1,82 +1,163 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import SignInPage from './SignInPage';
 import MotherTongueSelection from './MotherTongueSelection';
 import PracticeLanguageSelection from './PracticeLanguageSelection';
 import Lobby from './Lobby';
+import SessionIntro from './SessionIntro';
 import Chat from './Chat';
 import './App.css';
 
-function App() {
-  const [currentPage, setCurrentPage] = useState('signIn');
+// Wrapper component to handle navigation and state
+function AppContent() {
   const [userName, setUserName] = useState('');
   const [motherTongue, setMotherTongue] = useState('');
   const [practiceLanguage, setPracticeLanguage] = useState('');
   const [selectedSession, setSelectedSession] = useState(null);
   const [isExistingUser, setIsExistingUser] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // Load state from localStorage on component mount
+  useEffect(() => {
+    const savedState = localStorage.getItem('paroluAppState');
+    if (savedState) {
+      try {
+        const parsedState = JSON.parse(savedState);
+        setUserName(parsedState.userName || '');
+        setMotherTongue(parsedState.motherTongue || '');
+        setPracticeLanguage(parsedState.practiceLanguage || '');
+        setSelectedSession(parsedState.selectedSession || null);
+        setIsExistingUser(parsedState.isExistingUser || false);
+      } catch (error) {
+        console.error('Error parsing saved state:', error);
+      }
+    }
+    setIsLoading(false);
+  }, []);
+
+  // Save state to localStorage whenever it changes
+  useEffect(() => {
+    if (!isLoading) { // Only save after initial load
+      const stateToSave = {
+        userName,
+        motherTongue,
+        practiceLanguage,
+        selectedSession,
+        isExistingUser
+      };
+      localStorage.setItem('paroluAppState', JSON.stringify(stateToSave));
+    }
+  }, [userName, motherTongue, practiceLanguage, selectedSession, isExistingUser, isLoading]);
 
   const handleStart = (name, existingUser = false) => {
     setUserName(name);
     setIsExistingUser(existingUser);
     if (existingUser) {
-      // For existing users, go directly to lobby with default language preferences
-      // They can update their preferences later if needed
-      setMotherTongue('English'); // Default mother tongue
-      setPracticeLanguage('Spanish'); // Default practice language
-      setCurrentPage('lobby');
+      setMotherTongue('English');
+      setPracticeLanguage('Spanish');
+      navigate('/lobby');
     } else {
-      setCurrentPage('motherTongue');
+      navigate('/mother-tongue');
     }
   };
 
   const handleMotherTongueSelect = (language) => {
     setMotherTongue(language);
-    setCurrentPage('practiceLanguage');
+    navigate('/practice-language');
   };
 
   const handlePracticeLanguageSelect = (language) => {
     setPracticeLanguage(language);
-    setCurrentPage('lobby');
+    navigate('/lobby');
   };
 
   const handleSessionSelect = (session) => {
     setSelectedSession(session);
-    setCurrentPage('chat');
+    navigate('/session-intro');
+  };
+
+  const handleStartSession = () => {
+    navigate('/chat');
   };
 
   const handleBackToLobby = () => {
-    setCurrentPage('lobby');
+    navigate('/lobby');
   };
+
+  // Show loading state while localStorage is being read
+  if (isLoading) {
+    return (
+      <div className="App">
+        <div className="container">
+          <div className="header">
+            <img src="/parolu.svg" alt="Parolu Logo" className="logo" width="300"/>
+            <h1>Loading...</h1>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Redirect to sign-in if no user name and not on sign-in page
+  if (!userName && location.pathname !== '/') {
+    return <Navigate to="/" replace />;
+  }
 
   return (
     <div className="App">
-      {currentPage === 'signIn' ? (
-        <SignInPage onStart={handleStart} />
-      ) : currentPage === 'motherTongue' ? (
-        <MotherTongueSelection userName={userName} onLanguageSelect={handleMotherTongueSelect} />
-      ) : currentPage === 'practiceLanguage' ? (
-        <PracticeLanguageSelection 
-          userName={userName} 
-          motherTongue={motherTongue} 
-          onLanguageSelect={handlePracticeLanguageSelect} 
-        />
-      ) : currentPage === 'lobby' ? (
-        <Lobby 
-          userName={userName} 
-          motherTongue={motherTongue} 
-          practiceLanguage={practiceLanguage}
-          onSessionSelect={handleSessionSelect}
-        />
-      ) : (
-        <Chat 
-          userName={userName} 
-          selectedLanguage={practiceLanguage} 
-          motherTongue={motherTongue}
-          selectedSession={selectedSession}
-          isExistingUser={isExistingUser}
-          onBackToLobby={handleBackToLobby}
-        />
-      )}
+      <Routes>
+        <Route path="/" element={
+          <SignInPage onStart={handleStart} />
+        } />
+        <Route path="/mother-tongue" element={
+          <MotherTongueSelection userName={userName} onLanguageSelect={handleMotherTongueSelect} />
+        } />
+        <Route path="/practice-language" element={
+          <PracticeLanguageSelection 
+            userName={userName} 
+            motherTongue={motherTongue} 
+            onLanguageSelect={handlePracticeLanguageSelect} 
+          />
+        } />
+        <Route path="/lobby" element={
+          <Lobby 
+            userName={userName} 
+            motherTongue={motherTongue} 
+            practiceLanguage={practiceLanguage}
+            onSessionSelect={handleSessionSelect}
+          />
+        } />
+        <Route path="/session-intro" element={
+          <SessionIntro 
+            selectedSession={selectedSession}
+            userName={userName} 
+            selectedLanguage={practiceLanguage} 
+            motherTongue={motherTongue}
+            onStartSession={handleStartSession}
+          />
+        } />
+        <Route path="/chat" element={
+          <Chat 
+            userName={userName} 
+            selectedLanguage={practiceLanguage} 
+            motherTongue={motherTongue}
+            selectedSession={selectedSession}
+            isExistingUser={isExistingUser}
+            onBackToLobby={handleBackToLobby}
+          />
+        } />
+      </Routes>
     </div>
+  );
+}
+
+function App() {
+  return (
+    <Router>
+      <AppContent />
+    </Router>
   );
 }
 
