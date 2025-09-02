@@ -127,6 +127,7 @@ function AppContent() {
             motherTongue={motherTongue} 
             practiceLanguage={practiceLanguage}
             onSessionSelect={handleSessionSelect}
+            onPracticeLanguageUpdate={(language) => setPracticeLanguage(language)}
           />
         } />
         <Route path="/session-intro" element={

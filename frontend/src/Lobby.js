@@ -2,14 +2,16 @@ import React, { useState, useEffect } from 'react';
 import { API_BASE_URL } from './constants';
 import './App.css';
 
-function Lobby({ userName, motherTongue, practiceLanguage, onSessionSelect }) {
+function Lobby({ userName, motherTongue, practiceLanguage, onSessionSelect, onPracticeLanguageUpdate }) {
   const [sessionSetups, setSessionSetups] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [currentPracticeLanguage, setCurrentPracticeLanguage] = useState(practiceLanguage);
 
   useEffect(() => {
     fetchSessionSetups();
-  }, []);
+    fetchUserSettings();
+  }, [userName]);
 
   const fetchSessionSetups = async () => {
     try {
@@ -35,6 +37,30 @@ function Lobby({ userName, motherTongue, practiceLanguage, onSessionSelect }) {
       setError(err.message);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const fetchUserSettings = async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/user-settings?user_id=${encodeURIComponent(userName)}`, {
+        method: 'GET',
+        mode: 'cors',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.ok) {
+        const userSettings = await response.json();
+        if (userSettings.practice_language) {
+          setCurrentPracticeLanguage(userSettings.practice_language);
+          onPracticeLanguageUpdate(userSettings.practice_language);
+        }
+      } else if (response.status !== 404) {
+        console.warn('Failed to fetch user settings:', response.status);
+      }
+    } catch (err) {
+      console.warn('Error fetching user settings:', err);
     }
   };
 
@@ -79,9 +105,9 @@ function Lobby({ userName, motherTongue, practiceLanguage, onSessionSelect }) {
         <div className="header">
           <img src="/parolu.svg" alt="Parolu Logo" className="logo" width="300"/>
           <h1>Welcome to the Lobby, {userName}!</h1>
-          <p>Choose a learning session to begin your {practiceLanguage} journey</p>
+          <p>Choose a learning session to begin your {currentPracticeLanguage} journey</p>
           <div className="user-info">
-            <span className="user-greeting">Native: {motherTongue} | Learning: {practiceLanguage}</span>
+            <span className="user-greeting">Native: {motherTongue} | Learning: {currentPracticeLanguage}</span>
           </div>
         </div>
         

@@ -253,6 +253,18 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, isExi
                 </div>
               </div>
             )}
+            
+            {/* Typing Animation */}
+            {isChatLoading && (
+              <div className="typing-animation">
+                <div className="typing-dots">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+                <span className="typing-text">Teacher is typing...</span>
+              </div>
+            )}
           </div>
           
           <div className="chat-input-section">
