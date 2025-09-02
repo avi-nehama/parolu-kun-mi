@@ -8,6 +8,7 @@ class SessionSetup(BaseModel):
     _system_prompt: str = PrivateAttr()
     starting_message_eng: str
     starting_message_ger: str
+    vocabulary: list[dict]
 
     def __init__(self, **data):
         super().__init__(**data)
@@ -17,4 +18,4 @@ class SessionSetup(BaseModel):
         return self._system_prompt
 
     def to_string(self):
-        return f"SessionSetup(id={self.id}, level={self.level}, title={self.title}, description={self.description}, system_prompt={self._system_prompt})"
+        return f"SessionSetup(id={self.id}, level={self.level}, title={self.title}"

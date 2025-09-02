@@ -81,6 +81,13 @@
                 Method: GET
                 RestApiId: !
                   Ref:  MyApi
+            SessionSetupsInitialize:
+              Type: Api
+              Properties:
+                Path: /session-setups/initialize
+                Method: POST
+                RestApiId: !
+                  Ref:  MyApi
             UserSettingsGet:
               Type: Api
               Properties:

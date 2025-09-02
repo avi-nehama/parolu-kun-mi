@@ -192,6 +192,12 @@ async def get_session_setups():
     session_setup_service = SessionSetupService(session_setup_repo)
     return await session_setup_service.get_all_session_setups()
 
+@app.post("/session-setups/initialize", status_code=201)
+async def create_session_setup(session_setup_data: dict):
+    """Create a new session setup"""
+    session_setup_service = SessionSetupService(session_setup_repo)
+    return await session_setup_service.create_default_session_setups()
+
 @app.post("/practice-sessions", status_code=201)
 async def create_practice_session(practice_session_data: dict):
     """Create a new practice session"""

@@ -1,0 +1,32 @@
+{
+    "resource": "/",
+    "path": "/session-setups/initialize",
+    "httpMethod": "POST",
+    "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/json"
+    },
+    "multiValueHeaders": {
+      "Accept": ["application/json"],
+      "Content-Type": ["application/json"]
+    },
+    "queryStringParameters": null,
+    "multiValueQueryStringParameters": null,
+    "pathParameters": null,
+    "stageVariables": null,
+    "requestContext": {
+      "resourcePath": "/session-setups/initialize",
+      "httpMethod": "GET",
+      "path": "/session-setups/initialize",
+      "accountId": "123456789012",
+      "stage": "dev",
+      "requestId": "test-invoke-request",
+      "identity": {
+        "sourceIp": "127.0.0.1",
+        "userAgent": "Custom"
+      }
+    },
+    "body": {},
+    "isBase64Encoded": false
+  }
+  
