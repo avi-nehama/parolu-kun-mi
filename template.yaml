@@ -41,6 +41,7 @@
                 Action:
                     - dynamodb:GetItem
                     - dynamodb:PutItem
+                    - dynamodb:Scan
                 Resource: 
                   - arn:aws:dynamodb:us-east-1:005827063017:table/users
                   - arn:aws:dynamodb:us-east-1:005827063017:table/session_setups
