@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { API_BASE_URL } from './constants';
 import './App.css';
 
@@ -8,12 +8,8 @@ function Lobby({ userName, motherTongue, practiceLanguage, onSessionSelect, onPr
   const [error, setError] = useState(null);
   const [currentPracticeLanguage, setCurrentPracticeLanguage] = useState(practiceLanguage);
 
-  useEffect(() => {
-    fetchSessionSetups();
-    fetchUserSettings();
-  }, [userName]);
 
-  const fetchSessionSetups = async () => {
+  const fetchSessionSetups = useCallback(async () => {
     try {
       setIsLoading(true);
       setError(null);
@@ -38,9 +34,9 @@ function Lobby({ userName, motherTongue, practiceLanguage, onSessionSelect, onPr
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
-  const fetchUserSettings = async () => {
+  const fetchUserSettings = useCallback(async () => {
     try {
       const response = await fetch(`${API_BASE_URL}/user-settings?user_id=${encodeURIComponent(userName)}`, {
         method: 'GET',
@@ -62,7 +58,12 @@ function Lobby({ userName, motherTongue, practiceLanguage, onSessionSelect, onPr
     } catch (err) {
       console.warn('Error fetching user settings:', err);
     }
-  };
+  }, [userName, onPracticeLanguageUpdate]);
+
+  useEffect(() => {
+    fetchSessionSetups();
+    fetchUserSettings();
+  }, [fetchSessionSetups, fetchUserSettings]);
 
   const handleSessionSelect = (sessionSetup) => {
     onSessionSelect(sessionSetup);
