@@ -31,10 +31,6 @@ logging.basicConfig(
 logger = logging.getLogger("app")
 logger.setLevel(LOG_LEVEL)  # Explicitly set logger level
 
-# Test debug logging
-logger.debug("App logger initialized at DEBUG level")
-logger.info("App logger initialized at INFO level")
-
 app = FastAPI()
 app.include_router(users_router)
 

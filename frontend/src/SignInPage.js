@@ -14,7 +14,7 @@ function SignInPage({ onStart }) {
       setError(null);
       
       try {
-        const response = await fetch(`${API_BASE_URL}/users`, {
+        const response = await fetch(`${API_BASE_URL}/users/`, {
           method: 'POST',
           mode: 'cors',
           headers: {
