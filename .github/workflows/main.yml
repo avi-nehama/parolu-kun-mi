@@ -16,8 +16,8 @@ defaults:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    # env:
-    #   REACT_APP_API_BASE_URL: https://nx2ek47j8e.execute-api.us-east-1.amazonaws.com/dev
+    env:
+      REACT_APP_API_BASE_URL: https://nx2ek47j8e.execute-api.us-east-1.amazonaws.com/dev
 
     steps:
       - name: Checkout source code
