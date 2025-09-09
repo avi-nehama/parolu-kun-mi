@@ -3,12 +3,6 @@
     Transform: AWS::Serverless-2016-10-31
     Description: A simple FastAPI application on AWS Lambda
 
-    Parameters:
-      OpenAIAPIKey:
-        Type: String
-        Description: OpenAI API Key
-        NoEcho: true
-
     Resources:
       MyApi:
         Type: AWS::Serverless::Api
@@ -33,7 +27,6 @@
           Environment:
             Variables:
               LOG_LEVEL: "DEBUG"
-              OPENAI_API_KEY: !Ref OpenAIAPIKey
               S3_BUCKET_NAME: mywebavin 
           Policies:
             Statement:

@@ -1,7 +1,11 @@
 import os
-
+import json
+import boto3
+from botocore.exceptions import ClientError
 from persistance import FilePayloadStorage, S3PayloadStorage, PayloadStorage
+import logging
 
+logger = logging.getLogger("app")
 
 def get_storage_backend() -> PayloadStorage:
     """
@@ -32,11 +36,27 @@ def get_storage_backend() -> PayloadStorage:
     else:
         raise ValueError(f"Unsupported storage type: {storage_type}")
 
-def get_language() -> str:
-    """
-    Get the language from the environment variable.
-    """
-    return os.getenv("LANGUAGE", "English")
+
+def get_secret_value(secret_name: str, secret_key: str) -> str:
+
+    secret_name = "dev/openai-api-ket"
+    region_name = os.getenv("AWS_REGION", "us-east-1")
+
+    # Create a Secrets Manager client
+    session = boto3.session.Session()
+    client = session.client(
+        service_name='secretsmanager',
+        region_name=region_name
+    )
+
+    get_secret_response = client.get_secret_value(SecretId=secret_name)
+
+    if "SecretString" in get_secret_response:
+        secret_dict = json.loads(get_secret_response['SecretString'])
+
+    secret_value = secret_dict[secret_key]
+    return secret_value
+
 
 
 # Environment variable documentation

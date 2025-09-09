@@ -84,7 +84,10 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, isExi
           'Content-Type': 'application/json',
         },
         mode: 'cors',
-        body: JSON.stringify({ text: text }),
+        body: JSON.stringify({
+          text: text,
+          username: userName
+        }),
       });
 
       if (!response.ok) {

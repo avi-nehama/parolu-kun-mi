@@ -9,12 +9,12 @@ from mangum import Mangum
 
 from security.sanitizer import sanitize_json, remove_dollar_from_keys
 from tools.aws_polly_text_to_speech import synthesize_speech
-from tools.chat import get_bot_response
 from config import get_storage_backend
 from users.router import router as users_router
 from services.user_settings_service import UserSettingsService
 from persistance.user_settings_repo import UserSettingsRepo
 from services.session_setup_service import SessionSetupService
+from services.chat_service import get_bot_response as get_bot_response_service
 from persistance.session_setup_repo import SessionSetupRepo
 from services.practice_session_service import PracticeSessionService
 from persistance.practice_session_repo import PracticeSessionRepo
@@ -80,13 +80,19 @@ async def get_chat_response(payload: dict):
         payload = remove_dollar_from_keys(payload)
         sanitized_payload = sanitize_json(payload)
 
+        user_name = sanitized_payload.get("username", "")
+
+        if not user_name:
+            raise HTTPException(status_code=400, detail="User name is required in payload")
+
         # Extract text from payload
         text = sanitized_payload.get("text", "")
         if not text:
             raise HTTPException(status_code=400, detail="Text field is required in payload")
         
         max_length = 50
-        chat_response = get_bot_response(text[:max_length])
+        text = text[:max_length]
+        chat_response = await get_bot_response_service(user_input=text, user_name=user_name)
 
         # Generate unique filename for audio
         audio_filename = f"speech_{uuid.uuid4().hex[:8]}.mp3"

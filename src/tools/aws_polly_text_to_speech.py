@@ -1,6 +1,5 @@
 import boto3
 import logging
-from config import get_language
 
 logger = logging.getLogger("app")
 
