@@ -7,7 +7,6 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, isExi
   const [isChatLoading, setIsChatLoading] = useState(false);
   const [audioUrl, setAudioUrl] = useState(null);
   const [error, setError] = useState(null);
-  const [showWelcomeBack, setShowWelcomeBack] = useState(isExistingUser);
   const [userMessages, setUserMessages] = useState([]);
   const [teacherResponses, setTeacherResponses] = useState([]);
   const audioRef = useRef(null);
@@ -20,26 +19,12 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, isExi
     }
   };
 
-  const handleCloseToast = () => {
-    setShowWelcomeBack(false);
-  };
-
   // Function to scroll chat to bottom
   const scrollToBottom = () => {
     if (chatMessagesRef.current) {
       chatMessagesRef.current.scrollTop = chatMessagesRef.current.scrollHeight;
     }
   };
-
-  // Auto-hide toast after 5 seconds
-  React.useEffect(() => {
-    if (showWelcomeBack) {
-      const timer = setTimeout(() => {
-        setShowWelcomeBack(false);
-      }, 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [showWelcomeBack]);
 
   // Initialize teacher responses with starting_message_ger when component loads
   React.useEffect(() => {
@@ -166,16 +151,6 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, isExi
       </div>
       
       <div className="container">
-        {/* Welcome Back Toast */}
-        {showWelcomeBack && (
-          <div className="welcome-back-toast">
-            <div className="toast-content">
-              <span className="toast-message">Welcome back, {userName}! 👋</span>
-              <button className="toast-close" onClick={handleCloseToast}>×</button>
-            </div>
-          </div>
-        )}
-        
         <div className="header">
           <div className="header-content">
             <h1>Parolu: {selectedSession ? selectedSession.title : 'Language Learning'}</h1>

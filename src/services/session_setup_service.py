@@ -51,8 +51,8 @@ class SessionSetupService:
                 "title": "Basic Conversation",
                 "description": "Learn basic greetings and everyday conversations",
                 "system_prompt": "You are a patient language teacher helping a beginner student. Use simple vocabulary and short sentences. Focus on basic greetings, introductions, and common phrases.",
-                "starting_message_eng": "Hello! Welcome to your basic conversation session. Let's start with simple greetings and everyday phrases. Feel free to ask me anything!",
-                "starting_message_ger": "Hallo! Willkommen zu deiner Grundkonversationssitzung. Lass uns mit einfachen Begrüßungen und alltäglichen Phrasen beginnen. Frag mich gerne alles!",
+                "starting_message_eng": "Hello! Welcome to your basic conversation session. Do you speak German?",
+                "starting_message_ger": "Hallo! Willkommen zu deiner Grundkonversationssitzung. Sprichst du deutsch?",
                 "vocabulary": [
                     {
                         "word": "Hello",
