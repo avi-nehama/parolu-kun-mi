@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import SignInPage from './SignInPage';
+import { API_BASE_URL } from './constants';
 import MotherTongueSelection from './MotherTongueSelection';
 import PracticeLanguageSelection from './PracticeLanguageSelection';
 import Lobby from './Lobby';
@@ -78,13 +79,31 @@ function AppContent() {
     navigate('/session-intro');
   };
 
-  const handleStartSession = () => {
+const handleStartSession = async () => {
+  try {
+    if (!userName || !selectedSession?.id) {
+      throw new Error('Missing user or session');
+    }
+    const response = await fetch(`${API_BASE_URL}/practice-sessions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        user_id: userName,
+        session_setup_id: selectedSession.id,
+      }),
+    });
+    if (!response.ok) {
+      throw(response.status);
+    }
     navigate('/chat');
-  };
+  } catch (error) {
+    console.warn('Error creating practice session', error);
+  }
+};
 
-  const handleBackToLobby = () => {
-    navigate('/lobby');
-  };
+const handleBackToLobby = () => {
+  navigate('/lobby');
+};
 
   // Show loading state while localStorage is being read
   if (isLoading) {
