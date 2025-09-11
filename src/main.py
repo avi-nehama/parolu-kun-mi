@@ -80,9 +80,9 @@ async def get_chat_response(payload: dict):
         payload = remove_dollar_from_keys(payload)
         sanitized_payload = sanitize_json(payload)
 
-        user_name = sanitized_payload.get("username", "")
+        user_id = sanitized_payload.get("username", "")
 
-        if not user_name:
+        if not user_id:
             raise HTTPException(status_code=400, detail="User name is required in payload")
 
         # Extract text from payload
@@ -92,7 +92,7 @@ async def get_chat_response(payload: dict):
         
         max_length = 50
         text = text[:max_length]
-        chat_response = await get_bot_response_service(user_input=text, user_name=user_name)
+        chat_response = await get_bot_response_service(user_input=text, user_id=user_id)
 
         # Generate unique filename for audio
         audio_filename = f"speech_{uuid.uuid4().hex[:8]}.mp3"
