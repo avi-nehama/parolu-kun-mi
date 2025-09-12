@@ -2,7 +2,7 @@ import os, logging
 from datetime import datetime
 import boto3
 from persistance.repository_base import Repository
-from models.user import User
+from users.user import User
 
 logger = logging.getLogger("app")
 

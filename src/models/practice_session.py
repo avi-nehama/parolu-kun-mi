@@ -14,3 +14,5 @@ class PracticeSession(BaseModel):
     status: PracticeSessionStatus  
     created_at: datetime
 
+    class Config:  
+        use_enum_values = True

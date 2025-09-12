@@ -82,6 +82,13 @@
                 Method: POST
                 RestApiId: !
                   Ref:  MyApi
+            PracticeSessionsPost:
+              Type: Api
+              Properties:
+                Path: /practice-sessions
+                Method: POST
+                RestApiId: !
+                  Ref:  MyApi
             UserSettingsGet:
               Type: Api
               Properties:

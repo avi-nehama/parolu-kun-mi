@@ -1,5 +1,5 @@
-from persistance.users_repo import UsersRepo
-from models.user import User
+from users.users_repo import UsersRepo
+from users.user import User
 
 
 class UsersService:

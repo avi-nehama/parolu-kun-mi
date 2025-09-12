@@ -1,6 +1,5 @@
-import os, logging, datetime
+import os, logging
 import boto3
-from botocore.exceptions import ClientError
 from persistance.repository_base import Repository
 from models.practice_session import PracticeSession
 
@@ -13,7 +12,8 @@ class PracticeSessionRepo(Repository):
 
     async def create(self, practice_session: PracticeSession):
         """Create a new practice session record"""
-        self.table.put_item(Item=practice_session.model_dump())
+        # Ensure datetime and Enum values are JSON-serializable for DynamoDB
+        self.table.put_item(Item=practice_session.model_dump(mode="json"))
         logger.info(f"Practice session created with id: {practice_session.id}")
 
     async def get(self, practice_session_id: str) -> PracticeSession | None:

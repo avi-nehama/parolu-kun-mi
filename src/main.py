@@ -18,7 +18,7 @@ from services.chat_service import get_bot_response as get_bot_response_service
 from persistance.session_setup_repo import SessionSetupRepo
 from services.practice_session_service import PracticeSessionService
 from persistance.practice_session_repo import PracticeSessionRepo
-from persistance.users_repo import UsersRepo
+from users.users_repo import UsersRepo
 
 # Minimal, production-friendly logging setup
 LOG_LEVEL = os.getenv("LOG_LEVEL", "DEBUG").upper()

@@ -1,6 +1,6 @@
 from fastapi import APIRouter
-from services.users_service import UsersService, UserExistsError
-from persistance.users_repo import UsersRepo
+from users.users_service import UsersService, UserExistsError
+from users.users_repo import UsersRepo
 from fastapi import HTTPException
 from pydantic import ValidationError
 import logging

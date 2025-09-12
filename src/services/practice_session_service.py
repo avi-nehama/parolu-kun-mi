@@ -1,6 +1,6 @@
 from persistance.practice_session_repo import PracticeSessionRepo
 from models.practice_session import PracticeSession, PracticeSessionStatus
-from persistance.users_repo import UsersRepo
+from users.users_repo import UsersRepo
 from typing import Optional, List
 import uuid
 from datetime import datetime
