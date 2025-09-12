@@ -1,20 +1,29 @@
 import React from 'react';
 import './App.css';
 
-function SessionIntro({ selectedSession, userName, motherTongue, selectedLanguage, onStartSession }) {
+function SessionIntro({ selectedSession, userName, motherTongue, selectedLanguage, onStartSession, onBackToLobby }) {
   return (
     <div className="App">
+      {/* Top Navigation Strip (same as Chat) */}
+      <div className="top-nav-strip">
+        <div className="nav-content">
+          <button className="back-to-lobby-btn" onClick={onBackToLobby}>
+            ← Back to Lobby
+          </button>
+          <div className="user-info">
+            <span className="user-name">{userName}</span>
+          </div>
+          {motherTongue && selectedLanguage && (
+            <div className="nav-language-display">
+              Learning: {selectedLanguage.charAt(0).toUpperCase() + selectedLanguage.slice(1)} 
+            </div>
+          )}
+        </div>
+      </div>
       <div className="container">
         <div className="header">
           <img src="/parolu.svg" alt="Parolu Logo" className="logo" width="300"/>
           <h1>Session Introduction: {selectedSession ? selectedSession.title : 'Language Learning'}</h1>
-          {userName && <p className="user-greeting">Hello, {userName}!</p>}
-          {motherTongue && selectedLanguage && (
-            <p className="language-display">
-              Learning: {selectedLanguage.charAt(0).toUpperCase() + selectedLanguage.slice(1)} 
-              (Native: {motherTongue.charAt(0).toUpperCase() + motherTongue.slice(1)})
-            </p>
-          )}
         </div>
 
         {selectedSession && (
@@ -22,16 +31,6 @@ function SessionIntro({ selectedSession, userName, motherTongue, selectedLanguag
             <div className="session-info">
               <span className="session-level-badge">{selectedSession.level}</span>
               <p className="session-description-text">{selectedSession.description}</p>
-              {selectedSession.starting_message_eng && (
-                <div className="starting-message">
-                  <h4>Session Introduction:</h4>
-                  <p className="starting-message-text">
-                    {selectedSession.starting_message_ger && selectedLanguage === 'German' 
-                      ? selectedSession.starting_message_ger 
-                      : selectedSession.starting_message_eng}
-                  </p>
-                </div>
-              )}
             </div>
 
             {selectedSession.vocabulary && (

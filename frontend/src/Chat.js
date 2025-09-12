@@ -144,7 +144,6 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, isExi
           {motherTongue && selectedLanguage && (
             <div className="nav-language-display">
               Learning: {selectedLanguage.charAt(0).toUpperCase() + selectedLanguage.slice(1)} 
-              (Native: {motherTongue.charAt(0).toUpperCase() + motherTongue.slice(1)})
             </div>
           )}
         </div>
