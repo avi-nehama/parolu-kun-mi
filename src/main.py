@@ -14,7 +14,7 @@ from users.router import router as users_router
 from services.user_settings_service import UserSettingsService
 from persistance.user_settings_repo import UserSettingsRepo
 from services.session_setup_service import SessionSetupService
-from services.chat_service import get_bot_response as get_bot_response_service
+from services.chat_service import get_bot_response as get_bot_response
 from persistance.session_setup_repo import SessionSetupRepo
 from services.practice_session_service import PracticeSessionService
 from persistance.practice_session_repo import PracticeSessionRepo
@@ -80,19 +80,21 @@ async def get_chat_response(payload: dict):
         payload = remove_dollar_from_keys(payload)
         sanitized_payload = sanitize_json(payload)
 
-        user_id = sanitized_payload.get("username", "")
+        user_id = sanitized_payload.get("user_id", "")
 
         if not user_id:
-            raise HTTPException(status_code=400, detail="User name is required in payload")
+            raise HTTPException(status_code=400, detail="User id is required in payload")
 
         # Extract text from payload
         text = sanitized_payload.get("text", "")
-        if not text:
-            raise HTTPException(status_code=400, detail="Text field is required in payload")
-        
+
+        session_id = sanitized_payload.get("session_id", None)
+        if not session_id:
+            raise HTTPException(status_code=400, detail="Session id is required in payload")
+
         max_length = 50
         text = text[:max_length]
-        chat_response = await get_bot_response_service(user_input=text, user_id=user_id)
+        chat_response = await get_bot_response(user_id=user_id, session_id=session_id, user_input=text)
 
         # Generate unique filename for audio
         audio_filename = f"speech_{uuid.uuid4().hex[:8]}.mp3"

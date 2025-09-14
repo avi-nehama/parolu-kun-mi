@@ -20,8 +20,8 @@ model = init_chat_model("gpt-4o-mini", model_provider="openai", api_key=openai_a
 
 prompt = ChatPromptTemplate.from_messages(
     [
-        ("system", "Answer in {language}."),
-        ("system", "You are a receptionist at a hotel"),   
+        ("system", "Answer in {language}. Each response should contain 1 sentence only"),
+        ("system", "{opening_message}"),   
         MessagesPlaceholder(variable_name="messages"),
     ]
 )
@@ -32,6 +32,7 @@ class State(TypedDict):
     messages: Annotated[Sequence[BaseMessage], add_messages]
     language: str
     role: str
+    opening_message: str
 
 # Define a new graph
 workflow = StateGraph(state_schema=State)
@@ -52,11 +53,21 @@ memory = MemorySaver()
 app = workflow.compile(checkpointer=memory)
 
 
-def get_bot_response(user_id: str, user_input: str, response_language: str) -> str:
+def get_session_intro_llm_response(user_id: str, user_input: str, response_language: str, system_prompt: str) -> str:
     config = {"configurable": {"thread_id": user_id}}
     input_dict = {
          "messages": [HumanMessage(user_input)],
          "language": response_language,
+         "opening_message": system_prompt
+    }
+    output = app.invoke(input_dict, config)
+      
+    return (output["messages"][-1]).text()
+
+def get_llm_response(user_id: str, user_input: str) -> str:
+    config = {"configurable": {"thread_id": user_id}}
+    input_dict = {
+         "messages": [HumanMessage(user_input)],
     }
     output = app.invoke(input_dict, config)
       

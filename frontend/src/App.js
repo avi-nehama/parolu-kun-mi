@@ -15,6 +15,7 @@ function AppContent() {
   const [motherTongue, setMotherTongue] = useState('');
   const [practiceLanguage, setPracticeLanguage] = useState('');
   const [selectedSession, setSelectedSession] = useState(null);
+  const [currentPracticeSession, setCurrentPracticeSession] = useState(null);
   const [isExistingUser, setIsExistingUser] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const navigate = useNavigate();
@@ -30,6 +31,7 @@ function AppContent() {
         setMotherTongue(parsedState.motherTongue || '');
         setPracticeLanguage(parsedState.practiceLanguage || '');
         setSelectedSession(parsedState.selectedSession || null);
+        setCurrentPracticeSession(parsedState.currentPracticeSession || null);
         setIsExistingUser(parsedState.isExistingUser || false);
       } catch (error) {
         console.error('Error parsing saved state:', error);
@@ -46,11 +48,12 @@ function AppContent() {
         motherTongue,
         practiceLanguage,
         selectedSession,
+        currentPracticeSession,
         isExistingUser
       };
       localStorage.setItem('paroluAppState', JSON.stringify(stateToSave));
     }
-  }, [userName, motherTongue, practiceLanguage, selectedSession, isExistingUser, isLoading]);
+  }, [userName, motherTongue, practiceLanguage, selectedSession, currentPracticeSession, isExistingUser, isLoading]);
 
   const handleStart = (name, existingUser = false) => {
     setUserName(name);
@@ -95,6 +98,9 @@ const handleStartSession = async () => {
     if (!response.ok) {
       throw(response.status);
     }
+    
+    const practiceSession = await response.json();
+    setCurrentPracticeSession(practiceSession);
     navigate('/chat');
   } catch (error) {
     console.warn('Error creating practice session', error);
@@ -164,6 +170,7 @@ const handleBackToLobby = () => {
             selectedLanguage={practiceLanguage} 
             motherTongue={motherTongue}
             selectedSession={selectedSession}
+            currentPracticeSession={currentPracticeSession}
             isExistingUser={isExistingUser}
             onBackToLobby={handleBackToLobby}
           />

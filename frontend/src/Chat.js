@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import { API_BASE_URL } from './constants';
 import './App.css';
 
-function Chat({ userName, selectedLanguage, motherTongue, selectedSession, isExistingUser, onBackToLobby }) {
+function Chat({ userName, selectedLanguage, motherTongue, selectedSession, currentPracticeSession, isExistingUser, onBackToLobby }) {
   const [text, setText] = useState('');
   const [isChatLoading, setIsChatLoading] = useState(false);
   const [audioUrl, setAudioUrl] = useState(null);
@@ -26,18 +26,82 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, isExi
     }
   };
 
-  // Initialize teacher responses with starting_message_ger when component loads
+  // POST to /chat endpoint when component loads
+  const hasInitialized = useRef(false);
   React.useEffect(() => {
-    if (selectedSession && selectedSession.starting_message_ger) {
-      const initialResponse = {
-        id: Date.now(),
-        text: selectedSession.starting_message_ger,
-        timestamp: new Date(),
-        audioFilename: null
-      };
-      setTeacherResponses([initialResponse]);
-    }
-  }, [selectedSession]);
+    const initializeChat = async () => {
+      if (userName && currentPracticeSession?.id && !hasInitialized.current) {
+        hasInitialized.current = true;
+        try {
+          const response = await fetch(`${API_BASE_URL}/chat`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            mode: 'cors',
+            body: JSON.stringify({
+              user_id: userName,
+              session_id: currentPracticeSession.id,
+              text: "" // Add empty text field as expected by backend
+            }),
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+
+          const data = await response.json();
+          
+          // Extract the text field from the response
+          const responseText = data.text || data;
+          
+          // Add teacher response to chat
+          const teacherResponse = {
+            id: Date.now(),
+            text: responseText,
+            timestamp: new Date(),
+            audioFilename: data.audio_filename || null
+          };
+          setTeacherResponses([teacherResponse]);
+          
+          console.log('Chat initialized successfully with response:', data);
+
+          // If there's an audio_filename in the response, fetch the audio file
+          if (data.audio_filename) {
+            try {
+              const audioResponse = await fetch(`${API_BASE_URL}/speech?audio_filename=${data.audio_filename}`);
+              
+              if (audioResponse.ok) {
+                const audioBlob = await audioResponse.blob();
+                const audioUrl = URL.createObjectURL(audioBlob);
+                setAudioUrl(audioUrl);
+                console.log('Initial audio file loaded successfully');
+                
+                // Auto-play the audio after a short delay to ensure it's loaded
+                setTimeout(() => {
+                  if (audioRef.current) {
+                    audioRef.current.play().catch(error => {
+                      console.warn('Auto-play failed:', error);
+                    });
+                  }
+                }, 100);
+              } else {
+                console.warn('Failed to load initial audio file:', audioResponse.status);
+              }
+            } catch (audioError) {
+              console.error('Error loading initial audio file:', audioError);
+            }
+          }
+        } catch (err) {
+          console.error('Error initializing chat:', err);
+          hasInitialized.current = false; // Reset on error to allow retry
+        }
+      }
+    };
+
+    initializeChat();
+  }, [userName, currentPracticeSession]);
+
 
   // Scroll to bottom whenever messages change
   React.useEffect(() => {
@@ -71,7 +135,8 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, isExi
         mode: 'cors',
         body: JSON.stringify({
           text: text,
-          username: userName
+          user_id: userName,
+          session_id: currentPracticeSession?.id
         }),
       });
 
