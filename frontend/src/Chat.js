@@ -296,23 +296,37 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, curre
           
           <div className="chat-input-section">
             <div className="input-container">
-              <textarea
-                id="textInput"
-                value={text}
-                onChange={handleTextChange}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    if (text.trim() && !isChatLoading) {
-                      handleGetReply();
+              <div className="input-row">
+                <textarea
+                  id="textInput"
+                  value={text}
+                  onChange={handleTextChange}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      if (text.trim() && !isChatLoading) {
+                        handleGetReply();
+                      }
                     }
-                  }
-                }}
-                placeholder="Type a message..."
-                rows="1"
-                maxLength="50"
-                disabled={isChatLoading}
-              />
+                  }}
+                  placeholder="Type a message..."
+                  rows="2"
+                  maxLength="50"
+                  disabled={isChatLoading}
+                />
+                <div className="input-icons">
+                  <img 
+                    src="/microphone-342.png" 
+                    alt="Microphone" 
+                    className="input-icon microphone-icon"
+                  />
+                  <img 
+                    src="/teacher-5537.png" 
+                    alt="Teacher" 
+                    className="input-icon teacher-icon"
+                  />
+                </div>
+              </div>
               <div className="char-counter">
                 {text.length}/50
               </div>

@@ -5,9 +5,8 @@ class SessionSetup(BaseModel):
     level: str
     title: str
     description: str
+    user_objective: str
     _system_prompt: str = PrivateAttr()
-    starting_message_eng: str
-    starting_message_ger: str
     vocabulary: list[dict]
 
     def __init__(self, **data):

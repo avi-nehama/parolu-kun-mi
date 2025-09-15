@@ -162,6 +162,7 @@ const handleBackToLobby = () => {
             selectedLanguage={practiceLanguage} 
             motherTongue={motherTongue}
             onStartSession={handleStartSession}
+            onBackToLobby={handleBackToLobby}
           />
         } />
         <Route path="/chat" element={

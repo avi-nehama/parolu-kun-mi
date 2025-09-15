@@ -11,7 +11,7 @@ class SessionSetupService:
     def __init__(self, session_setup_repo: SessionSetupRepo):
         self.session_setup_repo = session_setup_repo
 
-    async def create_session_setup(self, level: str, title: str, description: str, system_prompt: str, starting_message_eng: str, starting_message_ger: str, vocabulary: list[dict] = None) -> SessionSetup:
+    async def create_session_setup(self, level: str, title: str, description: str, user_objective: str, system_prompt: str, vocabulary: list[dict] = None) -> SessionSetup:
         """Create a new session setup"""
         if vocabulary is None:
             vocabulary = []
@@ -21,9 +21,8 @@ class SessionSetupService:
             level=level,
             title=title,
             description=description,
+            user_objective=user_objective,
             system_prompt=system_prompt,
-            starting_message_eng=starting_message_eng,
-            starting_message_ger=starting_message_ger,
             vocabulary=vocabulary
         )
         
@@ -49,9 +48,8 @@ class SessionSetupService:
                 "level": "beginner",
                 "title": "Basic Conversation",
                 "description": "Learn basic greetings and everyday conversations",
+                "user_objective": "Master basic greetings and introductions in German",
                 "system_prompt": "You are a patient language teacher helping a beginner student. Use simple vocabulary and short sentences. Focus on basic greetings, introductions, and common phrases.",
-                "starting_message_eng": "Hello! Welcome to your basic conversation session. Do you speak German?",
-                "starting_message_ger": "Hallo! Willkommen zu deiner Grundkonversationssitzung. Sprichst du deutsch?",
                 "vocabulary": [
                     {
                         "word": "Hello",
@@ -79,9 +77,8 @@ class SessionSetupService:
                 "level": "intermediate",
                 "title": "At the airport",
                 "description": "Practice conversations about checking in and flying",
+                "user_objective": "Navigate airport procedures and communicate with staff in German",
                 "system_prompt": "Use basic sentences and vocabulary. You are a custer service agent at the airport.",
-                "starting_message_eng": "Hello, how can I help you?",
-                "starting_message_ger": "Hallo, wie kann ich Ihnen helfen?",
                 "vocabulary": [
                     {
                         "word": "Check-in",
@@ -121,9 +118,8 @@ class SessionSetupService:
                 "level": "intermediate",
                 "title": "Arriving at hotel reception",
                 "description": "Learn about hotel reception and check-in",
+                "user_objective": "Successfully check into a hotel and handle reception interactions in German",
                 "system_prompt": "You are a hotel receptionist, help a tourist with his luggage and check-in",
-                "starting_message_eng": "Hello and welcome to our hotel!",
-                "starting_message_ger": "Hallo und willkommen in unserem Hotel!",
                 "vocabulary": [
                     {
                         "word": "Hotel",
@@ -171,9 +167,8 @@ class SessionSetupService:
                 level=setup_data["level"],
                 title=setup_data["title"],
                 description=setup_data["description"],
+                user_objective=setup_data["user_objective"],
                 system_prompt=setup_data["system_prompt"],
-                starting_message_eng=setup_data["starting_message_eng"],
-                starting_message_ger=setup_data["starting_message_ger"],
                 vocabulary=setup_data["vocabulary"]
             )
             created_setups.append(setup)

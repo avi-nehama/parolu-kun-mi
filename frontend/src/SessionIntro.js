@@ -46,13 +46,15 @@ function SessionIntro({ selectedSession, userName, motherTongue, selectedLanguag
         {selectedSession && (
           <div className="session-intro-content">
             <div className="session-info">
-              <span className="session-level-badge">{selectedSession.level}</span>
-              <p className="session-description-text">{selectedSession.description}</p>
+              <p className="session-description-text">
+                <span className="objective-caption">Your objective: </span>
+                {selectedSession.user_objective}
+              </p>
             </div>
 
             {hasVocabulary && (
               <div className="vocabulary-section">
-                <h3>Useful Vocabulary & Phrases</h3>
+                <h4>Useful Vocabulary & Phrases</h4>
                 {currentVocabulary && (
                   <div className="vocabulary-grid">
                     <div className="vocabulary-item">

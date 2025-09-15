@@ -676,6 +676,14 @@ textarea:disabled {
   margin-bottom: 10px;
 }
 
+.objective-caption {
+  color: #333;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0;
+  text-align: left;
+}
+
 .session-description-text {
   color: #666;
   font-size: 0.95rem;
@@ -988,11 +996,21 @@ textarea:disabled {
   
   .input-container {
     padding: 6px 12px;
+    gap: 6px;
+  }
+  
+  .input-row {
+    gap: 10px;
   }
   
   .input-container textarea {
     font-size: 0.9rem;
     padding: 6px 0;
+  }
+  
+  .input-icon {
+    width: 32px;
+    height: 32px;
   }
   
   .char-counter {
@@ -1060,12 +1078,20 @@ textarea:disabled {
     font-size: 1.5rem;
   }
   
+  .objective-caption {
+    font-size: 0.95rem;
+  }
+  
   .session-option {
     padding: 15px 10px;
   }
   
   .session-header h3 {
     font-size: 1.1rem;
+  }
+  
+  .objective-caption {
+    font-size: 1rem;
   }
   
   .session-description {
@@ -1170,11 +1196,21 @@ textarea:disabled {
   .input-container {
     padding: 5px 10px;
     border-radius: 20px;
+    gap: 5px;
+  }
+  
+  .input-row {
+    gap: 8px;
   }
   
   .input-container textarea {
     font-size: 0.85rem;
     padding: 5px 0;
+  }
+  
+  .input-icon {
+    width: 32px;
+    height: 32px;
   }
   
   .char-counter {
@@ -1312,11 +1348,21 @@ textarea:disabled {
   .input-container {
     padding: 4px 8px;
     border-radius: 18px;
+    gap: 4px;
+  }
+  
+  .input-row {
+    gap: 6px;
   }
   
   .input-container textarea {
     font-size: 0.8rem;
     padding: 4px 0;
+  }
+  
+  .input-icon {
+    width: 32px;
+    height: 32px;
   }
   
   .char-counter {
@@ -1622,12 +1668,18 @@ textarea:disabled {
 
 .input-container {
   display: flex;
-  align-items: flex-end;
-  gap: 12px;
+  flex-direction: column;
+  gap: 8px;
   background: #f8f9fa;
   border-radius: 24px;
   padding: 8px 16px;
   border: 1px solid #e0e0e0;
+}
+
+.input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
 }
 
 .input-container textarea {
@@ -1646,12 +1698,59 @@ textarea:disabled {
   outline: none;
 }
 
+.input-icons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.input-icon {
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 8px;
+  padding: 4px;
+  position: relative;
+}
+
+/* Add a subtle pulse animation for extra engagement */
+@keyframes iconPulse {
+  0% { transform: scale(1.2) translateY(-3px) rotate(5deg); }
+  50% { transform: scale(1.25) translateY(-4px) rotate(7deg); }
+  100% { transform: scale(1.2) translateY(-3px) rotate(5deg); }
+}
+
+.input-icon:hover {
+  opacity: 1;
+  background-color: rgba(102, 126, 234, 0.2);
+  box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+  filter: brightness(1.1) saturate(1.2);
+  animation: iconPulse 2s ease-in-out infinite;
+}
+
+.input-icon:active {
+  transform: scale(1.1) translateY(-2px) rotate(2deg);
+  transition: all 0.1s ease;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+  animation: none;
+}
+
+.microphone-icon {
+  filter: brightness(0) saturate(100%) invert(27%) sepia(51%) saturate(2878%) hue-rotate(346deg) brightness(104%) contrast(97%);
+}
+
+.teacher-icon {
+  filter: brightness(0) saturate(100%) invert(27%) sepia(51%) saturate(2878%) hue-rotate(346deg) brightness(104%) contrast(97%);
+}
+
 .char-counter {
   font-size: 0.75rem;
   color: #999;
   padding: 4px 0;
-  min-width: 30px;
-  text-align: right;
+  text-align: left;
+  align-self: flex-start;
 }
 
 /* User Message Bubble */
