@@ -1021,6 +1021,16 @@ textarea:disabled {
     font-size: 0.65rem;
   }
   
+  .speaker-icon {
+    width: 18px;
+    height: 18px;
+  }
+  
+  .speaker-icon-img {
+    width: 14px;
+    height: 14px;
+  }
+  
   .spinner-container {
     padding: 30px 15px;
   }
@@ -1221,6 +1231,16 @@ textarea:disabled {
     font-size: 0.6rem;
   }
   
+  .speaker-icon {
+    width: 16px;
+    height: 16px;
+  }
+  
+  .speaker-icon-img {
+    width: 12px;
+    height: 12px;
+  }
+  
   .spinner-container {
     padding: 25px 10px;
   }
@@ -1371,6 +1391,16 @@ textarea:disabled {
   
   .message-timestamp {
     font-size: 0.55rem;
+  }
+  
+  .speaker-icon {
+    width: 14px;
+    height: 14px;
+  }
+  
+  .speaker-icon-img {
+    width: 10px;
+    height: 10px;
   }
   
   .spinner-container {
@@ -1772,11 +1802,43 @@ textarea:disabled {
   text-align: left;
 }
 
+.message-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+}
+
 .message-timestamp {
   font-size: 0.7rem;
   color: #999;
-  text-align: right;
-  margin-top: 4px;
+  text-align: left;
+  margin: 0;
+}
+
+.speaker-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: all 0.2s ease;
+  border-radius: 4px;
+  padding: 2px;
+}
+
+.speaker-icon:hover {
+  opacity: 1;
+  transform: scale(1.1);
+  background-color: rgba(102, 126, 234, 0.1);
+}
+
+.speaker-icon-img {
+  width: 16px;
+  height: 16px;
+  filter: brightness(0) saturate(100%) invert(27%) sepia(51%) saturate(2878%) hue-rotate(346deg) brightness(104%) contrast(97%);
 }
 
 /* Spinner Animation */

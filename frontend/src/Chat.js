@@ -255,7 +255,18 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, curre
                       <div className="message-content">
                         <p>{message.text}</p>
                       </div>
-                      <div className="message-timestamp">{message.timestamp.toLocaleTimeString()}</div>
+                      <div className="message-footer">
+                        <div className="message-timestamp">{message.timestamp.toLocaleTimeString()}</div>
+                        {!isUserMessage && (
+                          <div className="speaker-icon">
+                            <img 
+                              src="/ear-icon.png" 
+                              alt="Speaker" 
+                              className="speaker-icon-img"
+                            />
+                          </div>
+                        )}
+                      </div>
                     </div>
                   );
                 });
