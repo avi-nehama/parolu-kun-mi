@@ -29,7 +29,9 @@
               LOG_LEVEL: "DEBUG"
               S3_BUCKET_NAME: mywebavin 
           Policies:
-            Statement:
+            - AmazonPollyFullAccess
+            - S3FullAccess
+            - Statement:
               - Effect: Allow
                 Action:
                     - dynamodb:GetItem
@@ -39,6 +41,7 @@
                   - arn:aws:dynamodb:us-east-1:005827063017:table/users
                   - arn:aws:dynamodb:us-east-1:005827063017:table/session_setups
                   - arn:aws:dynamodb:us-east-1:005827063017:table/user_settings
+                  - arn:aws:dynamodb:us-east-1:005827063017:table/practice_sessions
           Events:
             health:
               Type: Api

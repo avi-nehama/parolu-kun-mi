@@ -96,13 +96,17 @@ async def get_chat_response(payload: dict):
         text = text[:max_length]
         chat_response = await get_bot_response(user_id=user_id, session_id=session_id, user_input=text)
 
+        chat_practice_language = sanitized_payload.get("practice_language")
+        if not chat_practice_language:
+            raise HTTPException(status_code=400, detail="Practice language is required in payload")
+
         # Generate unique filename for audio
         audio_filename = f"speech_{uuid.uuid4().hex[:8]}.mp3"
         audio_path = AUDIO_OUTPUT_DIR / audio_filename
         
         # Synthesize speech
-        logger.info(f"Synthesizing speech for text: {text[:50]}...")
-        # synthesize_speech(text=chat_response, output_file=str(audio_path))
+        logger.info(f"Synthesizing speech for text: {chat_response[:50]}...")
+        s3_key = synthesize_speech(text=chat_response, language=chat_practice_language, output_file=str(audio_path))
         
         from fastapi.responses import JSONResponse
         response = JSONResponse(
@@ -118,31 +122,46 @@ async def get_chat_response(payload: dict):
 
 @app.get("/chat/speech", status_code=201)
 async def get_speech_file(audio_filename: str):
-    """Returns the audio file by filename"""
+    """Returns the audio file by filename from S3"""
     try:
+        import boto3
+        from fastapi.responses import StreamingResponse
+        import io
+        
         # Validate the path parameter
         if not audio_filename:
             raise HTTPException(status_code=400, detail="audio_filename parameter is required")
         
-        # Construct the full file path
-        file_path = AUDIO_OUTPUT_DIR / audio_filename
+        # Initialize S3 client
+        s3_client = boto3.client("s3")
+        bucket_name = os.getenv("S3_BUCKET_NAME")
         
-        # Check if file exists
-        if not file_path.exists():
-            raise HTTPException(status_code=404, detail="Audio file not found")
+        if not bucket_name:
+            raise HTTPException(status_code=500, detail="S3_BUCKET_NAME not configured")
         
-        # Check if path is within the audio output directory (security)
+        # Construct S3 key
+        s3_key = f"audio/{audio_filename}"
+        
         try:
-            file_path.resolve().relative_to(AUDIO_OUTPUT_DIR.resolve())
-        except ValueError:
-            raise HTTPException(status_code=400, detail="Invalid path")
-        
-        # Return the audio file
-        return FileResponse(
-            path=str(file_path),
-            media_type="audio/mpeg",
-            filename=audio_filename
-        )
+            # Get object from S3
+            response = s3_client.get_object(Bucket=bucket_name, Key=s3_key)
+            
+            # Create streaming response
+            def iterfile():
+                for chunk in response['Body'].iter_chunks(chunk_size=8192):
+                    yield chunk
+            
+            return StreamingResponse(
+                iterfile(),
+                media_type="audio/mpeg",
+                headers={"Content-Disposition": f"attachment; filename={audio_filename}"}
+            )
+            
+        except s3_client.exceptions.NoSuchKey:
+            raise HTTPException(status_code=404, detail="Audio file not found in S3")
+        except Exception as e:
+            logger.error(f"Error retrieving audio from S3: {str(e)}")
+            raise HTTPException(status_code=500, detail="Error retrieving audio file")
         
     except HTTPException:
         raise

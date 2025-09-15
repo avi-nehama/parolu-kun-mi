@@ -42,6 +42,7 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, curre
             body: JSON.stringify({
               user_id: userName,
               session_id: currentPracticeSession.id,
+              practice_language: selectedLanguage,
               text: "" // Add empty text field as expected by backend
             }),
           });
@@ -136,7 +137,8 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, curre
         body: JSON.stringify({
           text: text,
           user_id: userName,
-          session_id: currentPracticeSession?.id
+          session_id: currentPracticeSession?.id,
+          practice_language: selectedLanguage
         }),
       });
 
