@@ -105,15 +105,18 @@ function Lobby({ userName, motherTongue, practiceLanguage, onSessionSelect, onPr
       <div className="container">
         <div className="header">
           <img src="/parolu.svg" alt="Parolu Logo" className="logo" width="300"/>
-          <h1>Welcome to the Lobby, {userName}!</h1>
-          <p>Choose a learning session to begin your {currentPracticeLanguage} journey</p>
-          <div className="user-info">
-            <span className="user-greeting">Native: {motherTongue} | Learning: {currentPracticeLanguage}</span>
-          </div>
+          <p>Choose a practice session to begin your {currentPracticeLanguage} journey</p>
         </div>
         
         <div className="lobby-section">
-          <h2>Available Sessions</h2>
+          <div className="filters-strip">
+            <div className="filter-options">
+              <button className="filter-btn active">All</button>
+              <button className="filter-btn">Beginner</button>
+              <button className="filter-btn">Intermediate</button>
+              <button className="filter-btn">Advanced</button>
+            </div>
+          </div>
           <div className="session-grid">
             {sessionSetups.map((session) => (
               <div 

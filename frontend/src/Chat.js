@@ -196,7 +196,7 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, curre
   };
 
   return (
-    <div className="App">
+    <div className="App chat-page">
       {/* Top Navigation Strip */}
       <div className="top-nav-strip">
         <div className="nav-content">
@@ -218,9 +218,6 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, curre
         <div className="header">
           <div className="header-content">
             <h1>Parolu: {selectedSession ? selectedSession.title : 'Language Learning'}</h1>
-            {selectedSession && (
-              <span className="session-level-badge">{selectedSession.level}</span>
-            )}
           </div>
         </div>
         
@@ -232,19 +229,18 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, curre
               </div>
             )}
             
+            {/* Show spinner when no responses exist */}
+            {teacherResponses.length === 0 && (
+              <div className="spinner-container">
+                <div className="spinner"></div>
+                <p className="spinner-text">Loading your language session...</p>
+              </div>
+            )}
+
             {/* All Messages Sorted by Timestamp */}
             {(() => {
-              // Create welcome message if no responses exist
-              const welcomeMessage = teacherResponses.length === 0 ? {
-                id: 'welcome',
-                text: `Welcome to Your Language Session! 👋\n\nReady to practice ${selectedLanguage}? Type your message below and I'll help you learn!`,
-                timestamp: new Date(0), // Set to earliest time
-                type: 'welcome'
-              } : null;
-              
-              // Combine all messages including welcome
+              // Combine all messages
               const allMessages = [
-                ...(welcomeMessage ? [welcomeMessage] : []),
                 ...userMessages,
                 ...teacherResponses
               ];
@@ -253,17 +249,6 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, curre
               return allMessages
                 .sort((a, b) => a.timestamp - b.timestamp)
                 .map((message) => {
-                  if (message.type === 'welcome') {
-                    return (
-                      <div key={message.id} className="teacher-message-bubble">
-                        <h3>Welcome to Your Language Session! 👋</h3>
-                        <div className="message-content welcome-message">
-                          <p>Ready to practice {selectedLanguage}? Type your message below and I'll help you learn!</p>
-                        </div>
-                      </div>
-                    );
-                  }
-                  
                   const isUserMessage = userMessages.some(um => um.id === message.id);
                   return (
                     <div key={message.id} className={isUserMessage ? "user-message-bubble" : "teacher-message-bubble"}>
@@ -304,7 +289,7 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, curre
                   <span></span>
                   <span></span>
                 </div>
-                <span className="typing-text">Teacher is typing...</span>
+                <span className="typing-text">Parolu is typing...</span>
               </div>
             )}
           </div>
