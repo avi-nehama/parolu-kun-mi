@@ -1,11 +1,16 @@
 .App {
   text-align: center;
   min-height: 100vh;
+  min-height: 100dvh; /* Dynamic viewport height for mobile browsers */
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
+  padding-left: max(20px, env(safe-area-inset-left));
+  padding-right: max(20px, env(safe-area-inset-right));
+  padding-top: max(20px, env(safe-area-inset-top));
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
 }
 
 .top-navigation {
@@ -744,44 +749,512 @@ textarea:disabled {
   }
 }
 
-@media (max-width: 768px) {
+/* Mobile-first responsive design */
+@media (max-width: 1024px) {
   .container {
-    padding: 20px;
-    margin: 10px;
-  }
-  
-  .logo {
-    width: 100px;
-  }
-  
-  h1 {
-    font-size: 1.8rem;
-  }
-  
-  .button-group {
-    flex-direction: column;
-    align-items: center;
-  }
-  
-  .chat-btn {
-    width: 100%;
-    max-width: 250px;
+    max-width: 95%;
+    padding: 30px 20px;
   }
   
   .session-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 15px;
   }
+  
+  .language-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 768px) {
+  .App {
+    padding: 10px;
+    align-items: flex-start;
+    min-height: 100vh;
+  }
+  
+  .container {
+    padding: 20px 15px;
+    margin: 0;
+    border-radius: 10px;
+    max-width: 100%;
+    width: 100%;
+  }
+  
+  .logo {
+    width: 100px;
+    margin-bottom: 15px;
+  }
+  
+  h1 {
+    font-size: 1.8rem;
+    line-height: 1.3;
+  }
+  
+  .header-content {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .button-group {
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+  }
+  
+  .chat-btn, .lets-go-btn, .continue-btn, .start-session-btn {
+    width: 100%;
+    max-width: 280px;
+    padding: 12px 20px;
+    font-size: 1rem;
+  }
+  
   .session-grid {
     grid-template-columns: 1fr;
     gap: 15px;
   }
   
   .session-option {
-    padding: 20px;
+    padding: 20px 15px;
+  }
+  
+  .session-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  
+  .session-level {
+    align-self: flex-start;
+  }
+  
+  .language-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  
+  .language-option {
+    padding: 15px 10px;
+    font-size: 0.9rem;
+  }
+  
+  .language-flag {
+    font-size: 1.5rem;
+  }
+  
+  .vocabulary-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  
+  .vocabulary-item {
+    padding: 12px;
+  }
+  
+  /* Top navigation mobile adjustments */
+  .top-nav-strip {
+    padding: 10px 15px;
+  }
+  
+  .nav-content {
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  
+  .user-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+  
+  .nav-language-display {
+    text-align: left;
+    font-size: 0.8rem;
+  }
+  
+  .user-name {
+    font-size: 1rem;
+  }
+  
+  /* Chat layout mobile adjustments */
+  .chat-layout {
+    height: calc(100vh - 120px);
+    margin-top: 10px;
+    border-radius: 8px;
+  }
+  
+  .chat-messages {
+    padding: 15px;
+  }
+  
+  .teacher-message-bubble,
+  .user-message-bubble,
+  .audio-message-bubble,
+  .error-message {
+    max-width: 85%;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+  }
+  
+  .chat-input-section {
+    padding: 12px 15px;
+  }
+  
+  .input-container {
+    padding: 6px 12px;
+  }
+  
+  .input-container textarea {
+    font-size: 0.9rem;
+    padding: 6px 0;
+  }
+  
+  .char-counter {
+    font-size: 0.7rem;
+  }
+  
+  .message-timestamp {
+    font-size: 0.65rem;
+  }
+  
+  .typing-animation {
+    padding: 10px 14px;
+    max-width: 85%;
+  }
+  
+  .typing-text {
+    font-size: 0.8rem;
+  }
+  
+  /* Welcome back toast mobile */
+  .welcome-back-toast {
+    top: 10px;
+    right: 10px;
+    left: 10px;
+    padding: 12px 15px;
+  }
+  
+  .toast-message {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .App {
+    padding: 5px;
+  }
+  
+  .container {
+    padding: 15px 10px;
+    border-radius: 8px;
+  }
+  
+  .logo {
+    width: 80px;
+    margin-bottom: 10px;
+  }
+  
+  h1 {
+    font-size: 1.5rem;
+  }
+  
+  .session-option {
+    padding: 15px 10px;
+  }
+  
+  .session-header h3 {
+    font-size: 1.1rem;
+  }
+  
+  .session-description {
+    font-size: 0.9rem;
+  }
+  
+  .language-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  
+  .language-option {
+    padding: 12px 8px;
+    font-size: 0.85rem;
+  }
+  
+  .language-flag {
+    font-size: 1.3rem;
+  }
+  
+  .name-input,
+  textarea {
+    padding: 12px;
+    font-size: 1rem;
+  }
+  
+  .chat-btn, .lets-go-btn, .continue-btn, .start-session-btn {
+    padding: 10px 15px;
+    font-size: 0.95rem;
+  }
+  
+  /* Top navigation small mobile */
+  .top-nav-strip {
+    padding: 8px 10px;
+  }
+  
+  .back-to-lobby-btn {
+    padding: 4px 8px;
+    font-size: 0.8rem;
+  }
+  
+  .user-name {
+    font-size: 0.9rem;
+  }
+  
+  .nav-language-display {
+    font-size: 0.75rem;
+  }
+  
+  /* Chat layout small mobile */
+  .chat-layout {
+    height: calc(100vh - 100px);
+    border-radius: 6px;
+  }
+  
+  .chat-messages {
+    padding: 12px;
+  }
+  
+  .teacher-message-bubble,
+  .user-message-bubble,
+  .audio-message-bubble,
+  .error-message {
+    max-width: 90%;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    border-radius: 15px;
+  }
+  
+  .chat-input-section {
+    padding: 10px 12px;
+  }
+  
+  .input-container {
+    padding: 5px 10px;
+    border-radius: 20px;
+  }
+  
+  .input-container textarea {
+    font-size: 0.85rem;
+    padding: 5px 0;
+  }
+  
+  .char-counter {
+    font-size: 0.65rem;
+  }
+  
+  .message-timestamp {
+    font-size: 0.6rem;
+  }
+  
+  .typing-animation {
+    padding: 8px 12px;
+    max-width: 90%;
+    border-radius: 15px;
+  }
+  
+  .typing-text {
+    font-size: 0.75rem;
+  }
+  
+  .typing-dots span {
+    width: 6px;
+    height: 6px;
+  }
+  
+  /* Audio player mobile */
+  .audio-element {
+    width: 100%;
+  }
+  
+  .download-btn {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .container {
+    padding: 12px 8px;
+  }
+  
+  h1 {
+    font-size: 1.3rem;
+  }
+  
+  .session-option {
+    padding: 12px 8px;
+  }
+  
+  .language-option {
+    padding: 10px 6px;
+    font-size: 0.8rem;
+  }
+  
+  .language-flag {
+    font-size: 1.2rem;
+  }
+  
+  .name-input,
+  textarea {
+    padding: 10px;
+    font-size: 0.95rem;
+  }
+  
+  .chat-btn, .lets-go-btn, .continue-btn, .start-session-btn {
+    padding: 8px 12px;
+    font-size: 0.9rem;
+  }
+  
+  .top-nav-strip {
+    padding: 6px 8px;
+  }
+  
+  .back-to-lobby-btn {
+    padding: 3px 6px;
+    font-size: 0.75rem;
+  }
+  
+  .user-name {
+    font-size: 0.85rem;
+  }
+  
+  .nav-language-display {
+    font-size: 0.7rem;
+  }
+  
+  .chat-layout {
+    height: calc(100vh - 90px);
+  }
+  
+  .chat-messages {
+    padding: 10px;
+  }
+  
+  .teacher-message-bubble,
+  .user-message-bubble,
+  .audio-message-bubble,
+  .error-message {
+    padding: 6px 10px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+  }
+  
+  .chat-input-section {
+    padding: 8px 10px;
+  }
+  
+  .input-container {
+    padding: 4px 8px;
+    border-radius: 18px;
+  }
+  
+  .input-container textarea {
+    font-size: 0.8rem;
+    padding: 4px 0;
+  }
+  
+  .char-counter {
+    font-size: 0.6rem;
+  }
+  
+  .message-timestamp {
+    font-size: 0.55rem;
+  }
+  
+  .typing-animation {
+    padding: 6px 10px;
+    border-radius: 12px;
+  }
+  
+  .typing-text {
+    font-size: 0.7rem;
+  }
+  
+  .typing-dots span {
+    width: 5px;
+    height: 5px;
+  }
+}
+
+/* Landscape orientation adjustments for mobile */
+@media (max-width: 768px) and (orientation: landscape) {
+  .App {
+    align-items: center;
+  }
+  
+  .container {
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  
+  .chat-layout {
+    height: calc(100vh - 80px);
+  }
+  
+  .top-nav-strip {
+    padding: 6px 15px;
+  }
+  
+  .nav-content {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .user-info {
+    flex-direction: row;
+    align-items: center;
+  }
+  
+  .nav-language-display {
+    text-align: right;
+  }
+}
+
+/* Touch-friendly improvements */
+@media (hover: none) and (pointer: coarse) {
+  .language-option,
+  .session-option,
+  .chat-btn,
+  .lets-go-btn,
+  .continue-btn,
+  .start-session-btn,
+  .back-to-lobby-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  .language-option:hover,
+  .session-option:hover,
+  .chat-btn:hover,
+  .lets-go-btn:hover,
+  .continue-btn:hover,
+  .start-session-btn:hover,
+  .back-to-lobby-btn:hover {
+    transform: none;
+    box-shadow: none;
+  }
+  
+  .language-option:active,
+  .session-option:active,
+  .chat-btn:active,
+  .lets-go-btn:active,
+  .continue-btn:active,
+  .start-session-btn:active,
+  .back-to-lobby-btn:active {
+    transform: scale(0.98);
   }
 }
 
@@ -834,6 +1307,9 @@ textarea:disabled {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
   padding: 12px 20px;
+  padding-top: max(12px, env(safe-area-inset-top));
+  padding-left: max(20px, env(safe-area-inset-left));
+  padding-right: max(20px, env(safe-area-inset-right));
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
   z-index: 1000;
 }
