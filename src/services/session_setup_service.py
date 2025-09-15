@@ -28,7 +28,6 @@ class SessionSetupService:
         )
         
         await self.session_setup_repo.create(session_setup)
-        logger.info(f"Session setup created with id: {session_setup.id}" and f"Vocabulary: {vocabulary}")
         return session_setup
 
     async def get_session_setup(self, session_setup_id: str) -> Optional[SessionSetup]:
@@ -80,7 +79,7 @@ class SessionSetupService:
                 "level": "intermediate",
                 "title": "At the airport",
                 "description": "Practice conversations about checking in and flying",
-                "system_prompt": "Use basic sentences and vocabulary. Focus on airport conversations.",
+                "system_prompt": "Use basic sentences and vocabulary. You are a custer service agent at the airport.",
                 "starting_message_eng": "Hello, how can I help you?",
                 "starting_message_ger": "Hallo, wie kann ich Ihnen helfen?",
                 "vocabulary": [

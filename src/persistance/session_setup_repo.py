@@ -12,7 +12,10 @@ class SessionSetupRepo(Repository):
 
     async def create(self, session_setup: SessionSetup):
         """Create a new session setup record"""
-        self.table.put_item(Item=session_setup.model_dump())
+        session_setup_json = session_setup.model_dump(mode="json")
+        session_setup_json["system_prompt"] = session_setup.get_system_prompt()
+        logger.info(f"Session setup json: {session_setup_json}")
+        self.table.put_item(Item=session_setup_json)
         logger.info(f"Session setup created with id: {session_setup.id}")
 
     async def get(self, session_setup_id: str) -> SessionSetup | None:

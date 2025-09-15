@@ -54,6 +54,7 @@ app = workflow.compile(checkpointer=memory)
 
 
 def get_session_intro_llm_response(user_id: str, user_input: str, response_language: str, system_prompt: str) -> str:
+    logger.info(f"Getting session intro llm: response_language: {response_language}, system_prompt: {system_prompt}")
     config = {"configurable": {"thread_id": user_id}}
     input_dict = {
          "messages": [HumanMessage(user_input)],

@@ -29,9 +29,9 @@ class PracticeSessionService:
         await self.practice_session_repo.create(practice_session)
         return practice_session
 
-    async def get_practice_session(self, practice_session_id: str) -> Optional[PracticeSession]:
-        """Get practice session by ID"""
-        return await self.practice_session_repo.get(practice_session_id)
+    async def get_practice_session(self, user_id: str, practice_session_id: str) -> Optional[PracticeSession]:
+        """Get practice session by user_id and ID"""
+        return await self.practice_session_repo.get(user_id, practice_session_id)
 
     async def get_practice_sessions_by_user(self, user_id: str) -> List[PracticeSession]:
         """Get all practice sessions for a specific user"""
@@ -41,7 +41,7 @@ class PracticeSessionService:
         """Get all active practice sessions for a user"""
         return await self.practice_session_repo.get_active_sessions_by_user(user_id)
 
-    async def update_practice_session_status(self, practice_session_id: str, status: str) -> PracticeSession:
+    async def update_practice_session_status(self, user_id: str, practice_session_id: str, status: str) -> PracticeSession:
         """Update practice session status"""
         # Validate status
         try:
@@ -49,24 +49,24 @@ class PracticeSessionService:
         except ValueError:
             raise InvalidPracticeSessionStatusError(status)
         
-        await self.practice_session_repo.update_status(practice_session_id, status)
-        return await self.practice_session_repo.get(practice_session_id)
+        await self.practice_session_repo.update_status(user_id, practice_session_id, status)
+        return await self.practice_session_repo.get(user_id, practice_session_id)
 
-    async def pause_practice_session(self, practice_session_id: str) -> PracticeSession:
+    async def pause_practice_session(self, user_id: str, practice_session_id: str) -> PracticeSession:
         """Pause a practice session"""
-        return await self.update_practice_session_status(practice_session_id, PracticeSessionStatus.PAUSED.value)
+        return await self.update_practice_session_status(user_id, practice_session_id, PracticeSessionStatus.PAUSED.value)
 
-    async def resume_practice_session(self, practice_session_id: str) -> PracticeSession:
+    async def resume_practice_session(self, user_id: str, practice_session_id: str) -> PracticeSession:
         """Resume a paused practice session"""
-        return await self.update_practice_session_status(practice_session_id, PracticeSessionStatus.IN_PROGRESS.value)
+        return await self.update_practice_session_status(user_id, practice_session_id, PracticeSessionStatus.IN_PROGRESS.value)
 
-    async def complete_practice_session(self, practice_session_id: str) -> PracticeSession:
+    async def complete_practice_session(self, user_id: str, practice_session_id: str) -> PracticeSession:
         """Complete a practice session"""
-        return await self.update_practice_session_status(practice_session_id, PracticeSessionStatus.COMPLETED.value)
+        return await self.update_practice_session_status(user_id, practice_session_id, PracticeSessionStatus.COMPLETED.value)
 
-    async def delete_practice_session(self, practice_session_id: str):
+    async def delete_practice_session(self, user_id: str, practice_session_id: str):
         """Delete practice session"""
-        await self.practice_session_repo.delete(practice_session_id)
+        await self.practice_session_repo.delete(user_id, practice_session_id)
 
     async def get_or_create_active_session(self, user_id: str, session_setup_id: str) -> PracticeSession:
         """Get existing active session or create new one"""
