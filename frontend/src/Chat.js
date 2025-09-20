@@ -223,14 +223,10 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, curre
       </div>
       
       <div className="container">
-        <div className="header">
-          <div className="header-content">
-            <h1>Parolu: {selectedSession ? selectedSession.title : 'Language Learning'}</h1>
-          </div>
-        </div>
         
         <div className="chat-layout">
-          <div className="chat-messages" ref={chatMessagesRef}>
+          <div className="chat-main">
+            <div className="chat-messages" ref={chatMessagesRef}>
             {error && (
               <div className="error-message">
                 <p>{error}</p>
@@ -335,6 +331,52 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, curre
                 {text.length}/50
               </div>
             </div>
+          </div>
+          </div>
+        </div>
+      </div>
+      <div>----</div>
+      {/* Roadmap Sidebar */}
+      <div className="roadmap-sidebar">
+      <div className="header">
+          <div className="header-content">
+            <h3>Parolu: {selectedSession ? selectedSession.title : 'Language Learning'}</h3>
+          </div>
+        </div>
+
+        <div className="roadmap-header">
+          <h3>Session Objectives</h3>
+        </div>
+        <div className="roadmap-content">
+          <div className="objective-item">
+            <div className="objective-icon">🎯</div>
+            <div className="objective-text">
+              <p>{selectedSession?.user_objective || 'Complete the conversation practice'}</p>
+            </div>
+          </div>
+          
+          <div className="objective-section">
+            <h4>Useful Vocab</h4>
+            <div className="skills-list">
+              {selectedSession?.vocabulary?.slice(0, 5).map((item, index) => (
+                <div key={index} className="skill-item">
+                  <span className="skill-word">{item.word}</span>
+                  <span className="skill-translation">{item[selectedLanguage] || item.German}</span>
+                </div>
+              )) || (
+                <div className="skill-item">
+                  <span className="skill-word">Conversation</span>
+                  <span className="skill-translation">Practice speaking</span>
+                </div>
+              )}
+            </div>
+          </div>
+          
+          <div className="objective-section">
+            <h4>Tip of the Day</h4>
+            <ul className="tips-list">
+              <li>Don't worry about making mistakes - keep practicing!</li>
+            </ul>
           </div>
         </div>
       </div>
