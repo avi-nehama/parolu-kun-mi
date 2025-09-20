@@ -2,8 +2,7 @@ import boto3
 import logging
 import os
 from pathlib import Path
-from botocore.client import Config
-
+import uuid
 
 logger = logging.getLogger("app")
 
@@ -15,16 +14,16 @@ LANGUAGE_VOICE_MAP = {
 }
 
 
-def synthesize_speech(text, language="English", output_file="speech.mp3", voice_id="Enrique", region="us-east-2"):
+def synthesize_speech(text: str, language: str = "English", voice_id: str = "Enrique"):
     """
     Convert text to speech using AWS Polly and save as an MP3 file to S3.
     
     :param text: The input text to synthesize.
-    :param output_file: Path to save the output audio locally (temporary).
     :param voice_id: Polly voice (e.g., Joanna, Matthew, Amy).
-    :param region: AWS region where Polly is available.
     :return: Presigned URL to the uploaded audio file in S3
     """
+    region = "us-east-2"
+
     # Initialize boto3 Polly client
     polly = boto3.client("polly", region_name=region)
     
@@ -46,34 +45,30 @@ def synthesize_speech(text, language="English", output_file="speech.mp3", voice_
         Text=text,
         OutputFormat="mp3",
         VoiceId=LANGUAGE_VOICE_MAP[language],
-        
     )
 
-    # Save audio stream to file
-    if "AudioStream" in response:
-        # Upload to S3
-        try:
-            # Extract filename from output_file path
-            filename = Path(output_file).name
-            s3_key = f"audio/{filename}"
-            
-            # Upload to S3
-            s3_client.upload_file(output_file, bucket_name, s3_key)
-            logger.info(f"✅ Speech uploaded to S3: s3://{bucket_name}/{s3_key}")
-            
-            # Generate presigned URL (valid for 1 hour) with AWS4 signature
-            presigned_url = s3_client.generate_presigned_url(
+    audio_stream = response['AudioStream']
+    audio_filename = f"speech_{uuid.uuid4().hex[:8]}.mp3"
+
+
+    try:
+        s3_client.put_object(
+            Bucket=bucket_name,
+            Key=audio_filename,
+            Body=audio_stream.read(),  # Read the entire audio stream
+            ContentType=f'audio/mp3' # Set the correct content type
+        )            
+        
+        # Generate presigned URL (valid for 1 hour) with AWS4 signature
+        presigned_url = s3_client.generate_presigned_url(
                 'get_object',
-                Params={'Bucket': bucket_name, 'Key': s3_key},
+                Params={'Bucket': bucket_name, 'Key': audio_filename},
                 ExpiresIn=3600  # 1 hour
-            )
-            logger.info(f"✅ Presigned URL generated for S3 object: {s3_key}")
+        )
                         
-            return presigned_url
+        return presigned_url
             
-        except Exception as e:
-            logger.error(f"❌ Failed to upload to S3: {str(e)}")
-            raise
-    else:
-        logger.error("❌ No AudioStream in response")
-        raise ValueError("No AudioStream in Polly response")
+    except Exception as e:
+        logger.error(f"❌ Failed to handle speech file: {str(e)}")
+        raise
+  

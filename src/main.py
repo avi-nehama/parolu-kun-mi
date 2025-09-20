@@ -106,7 +106,7 @@ async def get_chat_response(payload: dict):
         
         # Synthesize speech
         logger.info(f"Synthesizing speech for text: {chat_response[:50]}...")
-        audio_url = synthesize_speech(text=chat_response, language=chat_practice_language, output_file=str(audio_path))
+        audio_url = synthesize_speech(text=chat_response, language=chat_practice_language)
         
         from fastapi.responses import JSONResponse
         response = JSONResponse(

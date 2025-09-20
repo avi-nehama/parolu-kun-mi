@@ -20,7 +20,7 @@ model = init_chat_model("gpt-4o-mini", model_provider="openai", api_key=openai_a
 
 prompt = ChatPromptTemplate.from_messages(
     [
-        ("system", "Answer in {language}. Each response should contain 1 sentence only"),
+        ("system", "Your name is Parolu. Answer in {language}. Each response should contain 1 sentence only"),
         ("system", "{opening_message}"),   
         MessagesPlaceholder(variable_name="messages"),
     ]
