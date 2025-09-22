@@ -3,17 +3,22 @@ from typing import Sequence
 
 from langchain.chat_models import init_chat_model
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
-from langchain_core.messages import BaseMessage, AIMessage
+from langchain_core.messages import BaseMessage
 from langgraph.graph.message import add_messages
 from langchain_core.messages import HumanMessage
+from langgraph.checkpoint.redis import RedisSaver
+import redis
+from langgraph.graph import START, StateGraph
 from langgraph.checkpoint.memory import MemorySaver
-from langgraph.graph import START, MessagesState, StateGraph
 
 from config import get_secret_value
 
 import logging 
+import os
 
-logger = logging.getLogger("app")
+LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
+logger = logging.getLogger(__name__)
+logger.setLevel(LOG_LEVEL)
 
 openai_api_key = get_secret_value("dev/openai-api-key", "openai-key")
 model = init_chat_model("gpt-4o-mini", model_provider="openai", api_key=openai_api_key)
@@ -48,8 +53,24 @@ def call_model(state: State):
 workflow.add_edge(START, "model")
 workflow.add_node("model", call_model)
 
-# Add memory
-memory = MemorySaver()
+# Create Redis client for AWS ElastiCache Valkey serverless
+# redis_client = redis.Redis(
+#     host="dev-gtrjj9.serverless.use2.cache.amazonaws.com",
+#     port=6379,
+#     decode_responses=True,
+#     ssl=True,  # AWS ElastiCache typically requires SSL
+#     ssl_cert_reqs=None,  # Disable certificate verification for AWS managed certificates
+#     socket_connect_timeout=5,
+#     socket_timeout=5,
+#     retry_on_timeout=True,
+#     health_check_interval=30
+# )
+
+logger.info("Redis client created for AWS ElastiCache Valkey serverless")
+
+
+# Initialize RedisSaver
+memory = MemorySaver() #RedisSaver(redis_client)
 app = workflow.compile(checkpointer=memory)
 
 

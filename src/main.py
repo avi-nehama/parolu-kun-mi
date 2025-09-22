@@ -1,10 +1,8 @@
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import PlainTextResponse, FileResponse
+from fastapi.responses import PlainTextResponse
 from fastapi.middleware.cors import CORSMiddleware
 import logging
 import os
-import uuid
-from pathlib import Path
 from mangum import Mangum
 
 from security.sanitizer import sanitize_json, remove_dollar_from_keys
@@ -20,16 +18,9 @@ from services.practice_session_service import PracticeSessionService
 from persistance.practice_session_repo import PracticeSessionRepo
 from users.users_repo import UsersRepo
 
-# Minimal, production-friendly logging setup
-LOG_LEVEL = os.getenv("LOG_LEVEL", "DEBUG").upper()
-logging.basicConfig(
-    level=LOG_LEVEL,
-    format="%(asctime)s %(levelname)s %(name)s %(message)s",
-    datefmt="%Y-%m-%dT%H:%M:%S%z",
-    # force=True  # Force reconfiguration of logging
-)
-logger = logging.getLogger("app")
-logger.setLevel(LOG_LEVEL)  # Explicitly set logger level
+LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
+logger = logging.getLogger(__name__)
+logger.setLevel(LOG_LEVEL)
 
 app = FastAPI()
 app.include_router(users_router)
@@ -43,10 +34,6 @@ app.add_middleware(
     allow_headers=["*"],  
     expose_headers=["*"],  
 )
-
-# Create audio output directory if it doesn't exist
-AUDIO_OUTPUT_DIR = Path("/tmp/audio_output")
-AUDIO_OUTPUT_DIR.mkdir(exist_ok=True)
 
 # Initialize the payload storage using configuration
 try:
@@ -99,18 +86,13 @@ async def get_chat_response(payload: dict):
         chat_practice_language = sanitized_payload.get("practice_language")
         if not chat_practice_language:
             raise HTTPException(status_code=400, detail="Practice language is required in payload")
-
-        # Generate unique filename for audio
-        audio_filename = f"speech_{uuid.uuid4().hex[:8]}.mp3"
-        audio_path = AUDIO_OUTPUT_DIR / audio_filename
         
-        # Synthesize speech
         logger.info(f"Synthesizing speech for text: {chat_response[:50]}...")
         audio_url = synthesize_speech(text=chat_response, language=chat_practice_language)
         
         from fastapi.responses import JSONResponse
         response = JSONResponse(
-            content={"text": chat_response, "audio_filename": str(audio_filename), "audio_url": audio_url},
+            content={"text": chat_response, "audio_filename": str(audio_url), "audio_url": audio_url},
             status_code=201
         )
         return response        
@@ -120,56 +102,6 @@ async def get_chat_response(payload: dict):
         raise HTTPException(status_code=500, detail=f"ERR: {str(error)}")
 
 
-@app.get("/chat/speech", status_code=201)
-async def get_speech_file(audio_filename: str):
-    """Returns the audio file by filename from S3"""
-    try:
-        import boto3
-        from fastapi.responses import StreamingResponse
-        import io
-        
-        # Validate the path parameter
-        if not audio_filename:
-            raise HTTPException(status_code=400, detail="audio_filename parameter is required")
-        
-        # Initialize S3 client
-        s3_client = boto3.client("s3")
-        bucket_name = os.getenv("S3_BUCKET_NAME")
-        
-        if not bucket_name:
-            raise HTTPException(status_code=500, detail="S3_BUCKET_NAME not configured")
-        
-        # Construct S3 key
-        s3_key = f"audio/{audio_filename}"
-        
-        try:
-            # Get object from S3
-            response = s3_client.get_object(Bucket=bucket_name, Key=s3_key)
-            
-            # Create streaming response
-            def iterfile():
-                for chunk in response['Body'].iter_chunks(chunk_size=8192):
-                    yield chunk
-            
-            return StreamingResponse(
-                iterfile(),
-                media_type="audio/mpeg",
-                headers={"Content-Disposition": f"attachment; filename={audio_filename}"}
-            )
-            
-        except s3_client.exceptions.NoSuchKey:
-            raise HTTPException(status_code=404, detail="Audio file not found in S3")
-        except Exception as e:
-            logger.error(f"Error retrieving audio from S3: {str(e)}")
-            raise HTTPException(status_code=500, detail="Error retrieving audio file")
-        
-    except HTTPException:
-        raise
-    except Exception as error:
-        logger.exception("failed to get speech file")
-        raise HTTPException(status_code=500, detail=f"Error retrieving file: {str(error)}")
-
-
 @app.get("/user-settings")
 async def get_user_settings(user_id: str):
     """Get user settings by user ID"""
@@ -177,9 +109,7 @@ async def get_user_settings(user_id: str):
         # Validate the user_id parameter
         if not user_id:
             raise HTTPException(status_code=400, detail="user_id parameter is required")
-        
-        logger.info(f"Getting user settings for user_id: {user_id}")
-        
+                
         user_settings_service = UserSettingsService(user_settings_repo)
         user_settings = await user_settings_service.get_user_settings(user_id)
         
