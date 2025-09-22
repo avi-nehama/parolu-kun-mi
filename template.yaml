@@ -1,123 +1,145 @@
-    # template.yaml
-    AWSTemplateFormatVersion: '2010-09-09'
-    Transform: AWS::Serverless-2016-10-31
-    Description: A simple FastAPI application on AWS Lambda
+# template.yaml
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: A simple FastAPI application on AWS Lambda
 
-    Resources:
-      MyApi:
-        Type: AWS::Serverless::Api
-        Properties:
-          StageName: dev
-          Cors:
-            AllowMethods: "'POST, GET, PUT, OPTIONS'"
-            AllowHeaders: "'*'"
-            AllowOrigin: "'*'"
-            MaxAge: "'600'"
-          Variables:
-            ThrottlingRateLimit: 1
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: VPC ID where the Lambda function will be deployed
+    Default: vpc-12345678  # Replace with your actual VPC ID
+  
+  SubnetIds:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: List of subnet IDs for the Lambda function
+    Default: subnet-12345678,subnet-87654321  # Replace with your actual subnet IDs
 
-      FastApiFunction:
-        Type: AWS::Serverless::Function
-        Properties:
-          Handler: main.handler  
-          Runtime: python3.12
-          CodeUri: src/   
-          MemorySize: 128
-          Timeout: 30
-          Environment:
-            Variables:
-              LOG_LEVEL: "DEBUG"
-              S3_BUCKET_NAME: mywebavin 
-          Policies:
-            - arn:aws:iam::aws:policy/AmazonPollyFullAccess
-            - arn:aws:iam::aws:policy/AmazonS3FullAccess
-            - Statement:
-              - Effect: Allow
-                Action:
-                    - dynamodb:GetItem
-                    - dynamodb:PutItem
-                    - dynamodb:Scan
-                    - secretsmanager:GetSecretValue
-                Resource: 
-                  - arn:aws:dynamodb:us-east-1:005827063017:table/users
-                  - arn:aws:dynamodb:us-east-1:005827063017:table/session_setups
-                  - arn:aws:dynamodb:us-east-1:005827063017:table/user_settings
-                  - arn:aws:dynamodb:us-east-1:005827063017:table/practice_sessions
-                  - arn:aws:secretsmanager:us-east-1:005827063017:secret:dev/*
-                
-          Events:
-            health:
-              Type: Api
-              Properties:
-                Path: /
-                Method: GET
-                RestApiId: !
-                  Ref:  MyApi
-            ChatPost:
-              Type: Api
-              Properties:
-                Path: /chat
-                Method: POST
-                RestApiId: !
-                  Ref:  MyApi
-            UsersPost:
-              Type: Api
-              Properties:
-                Path: /users
-                Method: POST
-                RestApiId: !
-                  Ref:  MyApi
-            UsersGet:
-              Type: Api
-              Properties:
-                Path: /users
-                Method: GET
-                RestApiId: !
-                  Ref:  MyApi
-            SessionSetupsGet:
-              Type: Api
-              Properties:
-                Path: /session-setups
-                Method: GET
-                RestApiId: !
-                  Ref:  MyApi
-            SessionSetupsInitialize:
-              Type: Api
-              Properties:
-                Path: /session-setups/initialize
-                Method: POST
-                RestApiId: !
-                  Ref:  MyApi
-            PracticeSessionsPost:
-              Type: Api
-              Properties:
-                Path: /practice-sessions
-                Method: POST
-                RestApiId: !
-                  Ref:  MyApi
-            UserSettingsGet:
-              Type: Api
-              Properties:
-                Path: /user-settings
-                Method: GET
-                RestApiId: !
-                  Ref:  MyApi
-            UserSettingsPut:
-              Type: Api
-              Properties:
-                Path: /user-settings
-                Method: PUT
-                RestApiId: !
-                  Ref:  MyApi
-            Speech:
-              Type: Api
-              Properties:
-                Path: /chat/speech/{audio_filename}
-                Method: GET
-                RestApiId: !
-                  Ref:  MyApi
+Resources:
+  MyApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: dev
+      Cors:
+        AllowMethods: "'POST, GET, PUT, OPTIONS'"
+        AllowHeaders: "'*'"
+        AllowOrigin: "'*'"
+        MaxAge: "'600'"
+      Variables:
+        ThrottlingRateLimit: 1
 
-    Outputs:
-      ApiUrl:
-        Description: "API Gateway endpoint URL for Prod stage"
-        Value: !Sub "https://${MyApi}.execute-api.${AWS::Region}.amazonaws.com/dev/"
+  FastApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: main.handler  
+      Runtime: python3.12
+      CodeUri: src/   
+      MemorySize: 128
+      Timeout: 30
+      VpcConfig:
+        SecurityGroupIds:
+        - !Ref LambdaSecurityGroup
+        SubnetIds: !Ref SubnetIds
+        
+      Environment:
+        Variables:
+          LOG_LEVEL: "DEBUG"
+          S3_BUCKET_NAME: mywebavin 
+      Policies:
+        - arn:aws:iam::aws:policy/AmazonPollyFullAccess
+        - arn:aws:iam::aws:policy/AmazonS3FullAccess
+        - Statement:
+          - Effect: Allow
+            Action:
+                - dynamodb:GetItem
+                - dynamodb:PutItem
+                - dynamodb:Scan
+                - secretsmanager:GetSecretValue
+            Resource: 
+              - arn:aws:dynamodb:us-east-1:005827063017:table/users
+              - arn:aws:dynamodb:us-east-1:005827063017:table/session_setups
+              - arn:aws:dynamodb:us-east-1:005827063017:table/user_settings
+              - arn:aws:dynamodb:us-east-1:005827063017:table/practice_sessions
+              - arn:aws:secretsmanager:us-east-1:005827063017:secret:dev/*
+            
+      Events:
+        health:
+          Type: Api
+          Properties:
+            Path: /
+            Method: GET
+            RestApiId: !
+              Ref:  MyApi
+        ChatPost:
+          Type: Api
+          Properties:
+            Path: /chat
+            Method: POST
+            RestApiId: !
+              Ref:  MyApi
+        UsersPost:
+          Type: Api
+          Properties:
+            Path: /users
+            Method: POST
+            RestApiId: !
+              Ref:  MyApi
+        UsersGet:
+          Type: Api
+          Properties:
+            Path: /users
+            Method: GET
+            RestApiId: !
+              Ref:  MyApi
+        SessionSetupsGet:
+          Type: Api
+          Properties:
+            Path: /session-setups
+            Method: GET
+            RestApiId: !
+              Ref:  MyApi
+        SessionSetupsInitialize:
+          Type: Api
+          Properties:
+            Path: /session-setups/initialize
+            Method: POST
+            RestApiId: !
+              Ref:  MyApi
+        PracticeSessionsPost:
+          Type: Api
+          Properties:
+            Path: /practice-sessions
+            Method: POST
+            RestApiId: !
+              Ref:  MyApi
+        UserSettingsGet:
+          Type: Api
+          Properties:
+            Path: /user-settings
+            Method: GET
+            RestApiId: !
+              Ref:  MyApi
+        UserSettingsPut:
+          Type: Api
+          Properties:
+            Path: /user-settings
+            Method: PUT
+            RestApiId: !
+              Ref:  MyApi
+        Speech:
+          Type: Api
+          Properties:
+            Path: /chat/speech/{audio_filename}
+            Method: GET
+            RestApiId: !
+              Ref:  MyApi
+
+Outputs:
+  ApiUrl:
+    Description: "API Gateway endpoint URL for Prod stage"
+    Value: !Sub "https://${MyApi}.execute-api.${AWS::Region}.amazonaws.com/dev/"
+  
+  LambdaSecurityGroupId:
+    Description: "Security Group ID for the Lambda function"
+    Value: !Ref LambdaSecurityGroup
+    Export:
+      Name: !Sub "${AWS::StackName}-LambdaSecurityGroup"

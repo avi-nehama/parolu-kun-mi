@@ -1,6 +1,5 @@
 import os, logging, datetime
 import boto3
-from botocore.exceptions import ClientError
 from persistance.repository_base import Repository
 from models.user_settings import UserSettings
 

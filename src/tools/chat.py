@@ -9,7 +9,6 @@ from langchain_core.messages import HumanMessage
 from langgraph.checkpoint.redis import RedisSaver
 import redis
 from langgraph.graph import START, StateGraph
-from langgraph.checkpoint.memory import MemorySaver
 
 from config import get_secret_value
 
@@ -55,22 +54,19 @@ workflow.add_node("model", call_model)
 
 # Create Redis client for AWS ElastiCache Valkey serverless
 # redis_client = redis.Redis(
-#     host="dev-gtrjj9.serverless.use2.cache.amazonaws.com",
+#     host="my-redis",
 #     port=6379,
 #     decode_responses=True,
-#     ssl=True,  # AWS ElastiCache typically requires SSL
-#     ssl_cert_reqs=None,  # Disable certificate verification for AWS managed certificates
+#     # ssl=False,  # AWS ElastiCache typically requires SSL
+#     # ssl_cert_reqs=None,  # Disable certificate verification for AWS managed certificates
 #     socket_connect_timeout=5,
 #     socket_timeout=5,
 #     retry_on_timeout=True,
 #     health_check_interval=30
 # )
 
-logger.info("Redis client created for AWS ElastiCache Valkey serverless")
-
-
 # Initialize RedisSaver
-memory = MemorySaver() #RedisSaver(redis_client)
+memory = RedisSaver.from_conn_string("redis://my-redis:6379")
 app = workflow.compile(checkpointer=memory)
 
 
@@ -82,15 +78,22 @@ def get_session_intro_llm_response(user_id: str, user_input: str, response_langu
          "language": response_language,
          "opening_message": system_prompt
     }
-    output = app.invoke(input_dict, config)
+
+    with memory as checkpointer:
+        app = workflow.compile(checkpointer=checkpointer)
+        output = app.invoke(input_dict, config)
       
     return (output["messages"][-1]).text()
+
 
 def get_llm_response(user_id: str, user_input: str) -> str:
     config = {"configurable": {"thread_id": user_id}}
     input_dict = {
          "messages": [HumanMessage(user_input)],
     }
-    output = app.invoke(input_dict, config)
+
+    with memory as checkpointer:
+        app = workflow.compile(checkpointer=checkpointer)
+        output = app.invoke(input_dict, config)
       
     return (output["messages"][-1]).text()

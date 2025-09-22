@@ -1,32 +1,14 @@
+version: "3.8"
 
 services:
-  app:
-    container_name: paroluapp
-    build:
-      context: .
-      dockerfile: Dockerfile
-    environment:
-              - STORAGE_TYPE=s3
-              - S3_BUCKET_NAME=mywebavin
-              - AWS_PROFILE=local
-              - AWS_REGION=us-east-1
-              - OPENAI_API_KEY=${OPENAI_API_KEY}
-              - LANGSMITH_TRACING=true
-              - LANGSMITH_API_KEY=${LANGSMITH_API_KEY}
-              - LANGSMITH_PROJECT=default
-              - LANGUAGE=English
+  redis:
+    image: redis:latest
+    container_name: my-redis
     ports:
-      - "8000:80"
-    command: uvicorn src.main:app --host 0.0.0.0 --port 80 --reload
-    volumes:
-      - ./src:/code/src
-      - ~/.aws:/root/.aws
-    restart: unless-stopped
-    develop:
-      watch:
-        - path: ./src
-          target: /code/src
-          action: sync
-        - path: ./requirements.txt
-          target: /code/requirements.txt
-          action: rebuild
+      - "6379:6379"
+    networks:
+      - parolu-network
+
+networks:
+  parolu-network:
+    driver: bridge
