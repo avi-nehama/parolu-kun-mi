@@ -43,6 +43,15 @@ class PracticeSessionService:
 
     async def update_practice_session_status(self, user_id: str, practice_session_id: str, status: str) -> PracticeSession:
         """Update practice session status"""
+        # First, get the current practice session
+        current_session = await self.practice_session_repo.get(user_id, practice_session_id)
+        if not current_session:
+            raise PracticeSessionNotFoundError(practice_session_id)
+        
+        # Check if the session is already completed
+        if current_session.status == PracticeSessionStatus.COMPLETED:
+            raise CompletedPracticeSessionModificationError(practice_session_id)
+        
         # Validate status
         try:
             PracticeSessionStatus(status)
@@ -91,3 +100,9 @@ class PracticeSessionNotFoundError(Exception):
     def __init__(self, practice_session_id: str):
         self.practice_session_id = practice_session_id
         super().__init__(f"Practice session not found with id: {practice_session_id}")
+
+
+class CompletedPracticeSessionModificationError(Exception):
+    def __init__(self, practice_session_id: str):
+        self.practice_session_id = practice_session_id
+        super().__init__(f"Completed practice session {practice_session_id} cannot be modified")

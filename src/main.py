@@ -101,7 +101,6 @@ async def get_chat_response(payload: dict):
         logger.exception("failed to get bot response")
         raise HTTPException(status_code=500, detail=f"ERR: {str(error)}")
 
-
 @app.get("/user-settings")
 async def get_user_settings(user_id: str):
     """Get user settings by user ID"""
@@ -197,6 +196,12 @@ async def get_practice_sessions(user_id: str = None):
     except Exception as error:
         logger.exception("failed to get practice sessions")
         raise HTTPException(status_code=500, detail=f"Error retrieving practice sessions: {str(error)}")
+
+@app.put("/practice-sessions/{practice_session_id}/status", status_code=201)
+async def update_practice_session_status(practice_session_id: str, status: str):
+    """Update the status of a specific practice session"""
+    practice_session_service = PracticeSessionService(practice_session_repo, users_repo)
+    return await practice_session_service.update_practice_session_status(practice_session_id, status)
 
 @app.get("/practice-sessions/{practice_session_id}")
 async def get_practice_session(practice_session_id: str):

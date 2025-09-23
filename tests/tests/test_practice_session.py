@@ -3,6 +3,8 @@ from unittest.mock import patch, AsyncMock
 
 from src.main import app
 from src.models.user import User
+from src.models.practice_session import PracticeSession, PracticeSessionStatus
+from datetime import datetime
 
 client = TestClient(app)
 
@@ -74,3 +76,76 @@ def test_create_practice_session_invlid_user_id():
         assert response.status_code == 400
         response_data = response.json()
         assert "invalid" in response_data["detail"]
+
+
+def test_update_completed_practice_session_returns_400():
+    """Test that updating a completed practice session returns HTTP 400"""
+    # Test data
+    user_id = "test_user_123"
+    practice_session_id = "session_456"
+    new_status = "paused"
+    
+    # Create a mock completed practice session
+    mock_completed_session = PracticeSession(
+        id=practice_session_id,
+        user_id=user_id,
+        session_setup_id="session_setup_789",
+        status=PracticeSessionStatus.COMPLETED,
+        created_at=datetime.now().isoformat()
+    )
+    
+    with patch('src.main.practice_session_repo') as mock_practice_repo:
+        # Mock the practice session repo get method to return the completed session
+        mock_practice_repo.get = AsyncMock(return_value=mock_completed_session)
+        
+        # Make the API call to update status
+        response = client.put(f'/practice-sessions/{practice_session_id}/status?status={new_status}')
+        
+        # Assertions
+        assert response.status_code == 400
+        response_data = response.json()
+        assert "completed" in response_data["detail"].lower()
+        assert "cannot be modified" in response_data["detail"].lower()
+        
+        # Verify that update_status was not called
+        mock_practice_repo.update_status.assert_not_called()
+
+
+def test_update_in_progress_practice_session_succeeds():
+    """Test that updating an in-progress practice session succeeds"""
+    # Test data
+    user_id = "test_user_123"
+    practice_session_id = "session_456"
+    new_status = "paused"
+    
+    # Create a mock in-progress practice session
+    mock_in_progress_session = PracticeSession(
+        id=practice_session_id,
+        user_id=user_id,
+        session_setup_id="session_setup_789",
+        status=PracticeSessionStatus.IN_PROGRESS,
+        created_at=datetime.now().isoformat()
+    )
+    
+    # Create a mock updated session
+    mock_updated_session = PracticeSession(
+        id=practice_session_id,
+        user_id=user_id,
+        session_setup_id="session_setup_789",
+        status=PracticeSessionStatus.PAUSED,
+        created_at=datetime.now().isoformat()
+    )
+    
+    with patch('src.main.practice_session_repo') as mock_practice_repo:
+        # Mock the practice session repo methods
+        mock_practice_repo.get = AsyncMock(return_value=mock_in_progress_session)
+        mock_practice_repo.update_status = AsyncMock(return_value=None)
+        
+        # Make the API call to update status
+        response = client.put(f'/practice-sessions/{practice_session_id}/status?status={new_status}')
+        
+        # Assertions
+        assert response.status_code == 200
+        
+        # Verify that update_status was called
+        mock_practice_repo.update_status.assert_called_once_with(user_id, practice_session_id, new_status)

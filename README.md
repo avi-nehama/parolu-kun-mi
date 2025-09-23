@@ -7,7 +7,8 @@
 - Docker
 - Docker Compose
 - AWS Cli (configured)
-- AWS SAM
+- AWS SAM ([Installation Guide](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html))
+- OpenAI API key
 
 ### Steps
 
