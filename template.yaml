@@ -3,17 +3,6 @@ AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description: A simple FastAPI application on AWS Lambda
 
-Parameters:
-  VpcId:
-    Type: AWS::EC2::VPC::Id
-    Description: VPC ID where the Lambda function will be deployed
-    Default: vpc-12345678  # Replace with your actual VPC ID
-  
-  SubnetIds:
-    Type: List<AWS::EC2::Subnet::Id>
-    Description: List of subnet IDs for the Lambda function
-    Default: subnet-12345678,subnet-87654321  # Replace with your actual subnet IDs
-
 Resources:
   MyApi:
     Type: AWS::Serverless::Api
@@ -34,12 +23,7 @@ Resources:
       Runtime: python3.12
       CodeUri: src/   
       MemorySize: 128
-      Timeout: 30
-      VpcConfig:
-        SecurityGroupIds:
-        - !Ref LambdaSecurityGroup
-        SubnetIds: !Ref SubnetIds
-        
+      Timeout: 30        
       Environment:
         Variables:
           LOG_LEVEL: "DEBUG"
@@ -125,21 +109,9 @@ Resources:
             Method: PUT
             RestApiId: !
               Ref:  MyApi
-        Speech:
-          Type: Api
-          Properties:
-            Path: /chat/speech/{audio_filename}
-            Method: GET
-            RestApiId: !
-              Ref:  MyApi
 
 Outputs:
   ApiUrl:
     Description: "API Gateway endpoint URL for Prod stage"
     Value: !Sub "https://${MyApi}.execute-api.${AWS::Region}.amazonaws.com/dev/"
   
-  LambdaSecurityGroupId:
-    Description: "Security Group ID for the Lambda function"
-    Value: !Ref LambdaSecurityGroup
-    Export:
-      Name: !Sub "${AWS::StackName}-LambdaSecurityGroup"
