@@ -1,8 +1,13 @@
+import os
+# Set test mode before any imports
+os.environ["TEST_MODE"] = "true"
+os.environ["S3_BUCKET_NAME"] = "mock"
+
 from fastapi.testclient import TestClient
 from unittest.mock import patch, AsyncMock
 
 from src.main import app
-from src.models.user import User
+from src.users.user import User
 from src.models.practice_session import PracticeSession, PracticeSessionStatus
 from datetime import datetime
 

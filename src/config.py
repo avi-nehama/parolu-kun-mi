@@ -38,6 +38,9 @@ def get_storage_backend() -> PayloadStorage:
 
 
 def get_secret_value(secret_name: str, secret_key: str) -> str:
+    # Check if we're in test mode
+    if os.getenv("TEST_MODE") == "true":
+        return "mock-openai-api-key"
 
     secret_name = "dev/openai-api-ket"
     region_name = os.getenv("AWS_REGION", "us-east-1")
