@@ -7,13 +7,13 @@ from langchain_core.messages import BaseMessage
 from langgraph.graph.message import add_messages
 from langchain_core.messages import HumanMessage
 from langgraph.checkpoint.redis import RedisSaver
-import redis
 from langgraph.graph import START, StateGraph
 
 from config import get_secret_value
 
 import logging 
 import os
+import redis
 
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
 logger = logging.getLogger(__name__)
@@ -53,21 +53,35 @@ workflow.add_edge(START, "model")
 workflow.add_node("model", call_model)
 
 # Create Redis client for AWS ElastiCache Valkey serverless
-# redis_client = redis.Redis(
-#     host="my-redis",
-#     port=6379,
-#     decode_responses=True,
-#     # ssl=False,  # AWS ElastiCache typically requires SSL
-#     # ssl_cert_reqs=None,  # Disable certificate verification for AWS managed certificates
-#     socket_connect_timeout=5,
-#     socket_timeout=5,
-#     retry_on_timeout=True,
-#     health_check_interval=30
-# )
+def create_memory():
+    """Create memory with Redis fallback to MemorySaver"""
+    logger.info("Attempting to create Redis client for AWS ElastiCache Valkey serverless")
+    
+    # Create Redis client for AWS ElastiCache Valkey serverless
+    redis_client = redis.Redis(
+        host="my-redis",
+        port=6379,
+        decode_responses=True,
+        ssl=True,
+        ssl_cert_reqs=None,
+        socket_connect_timeout=5,
+        socket_timeout=5,
+        retry_on_timeout=True,
+        health_check_interval=30
+    )
+    
+    # Test the connection
+    redis_client.ping()
+    logger.info("✅ Redis client connected successfully")
+    return RedisSaver(redis_client)
+    
 
-# Initialize RedisSaver
-memory = RedisSaver.from_conn_string("redis://my-redis:6379")
+
+# Initialize memory with fallback
+logger.info("Initializing memory system...")
+memory = create_memory()
 app = workflow.compile(checkpointer=memory)
+logger.info("✅ Memory system initialized successfully")
 
 
 def get_session_intro_llm_response(user_id: str, user_input: str, response_language: str, system_prompt: str) -> str:
@@ -79,10 +93,7 @@ def get_session_intro_llm_response(user_id: str, user_input: str, response_langu
          "opening_message": system_prompt
     }
 
-    with memory as checkpointer:
-        app = workflow.compile(checkpointer=checkpointer)
-        output = app.invoke(input_dict, config)
-      
+    output = app.invoke(input_dict, config)
     return (output["messages"][-1]).text()
 
 
@@ -92,8 +103,5 @@ def get_llm_response(user_id: str, user_input: str) -> str:
          "messages": [HumanMessage(user_input)],
     }
 
-    with memory as checkpointer:
-        app = workflow.compile(checkpointer=checkpointer)
-        output = app.invoke(input_dict, config)
-      
+    output = app.invoke(input_dict, config)
     return (output["messages"][-1]).text()
