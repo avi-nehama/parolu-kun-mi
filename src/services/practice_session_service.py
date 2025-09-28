@@ -4,6 +4,12 @@ from users.users_repo import UsersRepo
 from typing import Optional, List
 import uuid
 from datetime import datetime
+import os
+import logging
+
+LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
+logger = logging.getLogger(__name__)
+logger.setLevel(LOG_LEVEL)
 
 
 class PracticeSessionService:
@@ -47,9 +53,8 @@ class PracticeSessionService:
         current_session = await self.practice_session_repo.get(user_id, practice_session_id)
         if not current_session:
             raise PracticeSessionNotFoundError(practice_session_id)
-        
         # Check if the session is already completed
-        if current_session.status == PracticeSessionStatus.COMPLETED:
+        if current_session.status == PracticeSessionStatus.COMPLETED.value:
             raise CompletedPracticeSessionModificationError(practice_session_id)
         
         # Validate status
@@ -59,19 +64,8 @@ class PracticeSessionService:
             raise InvalidPracticeSessionStatusError(status)
         
         await self.practice_session_repo.update_status(user_id, practice_session_id, status)
+        logger.info(f"Practice session status updated to {status} for user_id: {user_id}, practice_session_id: {practice_session_id}")
         return await self.practice_session_repo.get(user_id, practice_session_id)
-
-    async def pause_practice_session(self, user_id: str, practice_session_id: str) -> PracticeSession:
-        """Pause a practice session"""
-        return await self.update_practice_session_status(user_id, practice_session_id, PracticeSessionStatus.PAUSED.value)
-
-    async def resume_practice_session(self, user_id: str, practice_session_id: str) -> PracticeSession:
-        """Resume a paused practice session"""
-        return await self.update_practice_session_status(user_id, practice_session_id, PracticeSessionStatus.IN_PROGRESS.value)
-
-    async def complete_practice_session(self, user_id: str, practice_session_id: str) -> PracticeSession:
-        """Complete a practice session"""
-        return await self.update_practice_session_status(user_id, practice_session_id, PracticeSessionStatus.COMPLETED.value)
 
     async def delete_practice_session(self, user_id: str, practice_session_id: str):
         """Delete practice session"""

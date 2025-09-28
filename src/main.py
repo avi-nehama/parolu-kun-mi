@@ -14,7 +14,7 @@ from persistance.user_settings_repo import UserSettingsRepo
 from services.session_setup_service import SessionSetupService
 from services.chat_service import get_bot_response as get_bot_response
 from persistance.session_setup_repo import SessionSetupRepo
-from services.practice_session_service import PracticeSessionService
+from services.practice_session_service import PracticeSessionService, InvalidPracticeSessionStatusError, PracticeSessionNotFoundError, CompletedPracticeSessionModificationError
 from persistance.practice_session_repo import PracticeSessionRepo
 from users.users_repo import UsersRepo
 
@@ -196,11 +196,22 @@ async def get_practice_sessions(user_id: str = None):
         logger.exception("failed to get practice sessions")
         raise HTTPException(status_code=500, detail=f"Error retrieving practice sessions: {str(error)}")
 
-@app.put("/practice-sessions/{practice_session_id}/status", status_code=201)
-async def update_practice_session_status(practice_session_id: str, status: str):
+@app.put("/practice-sessions/{practice_session_id}/status", status_code=200)
+async def update_practice_session_status(practice_session_id: str, status: str, user_id: str):
     """Update the status of a specific practice session"""
-    practice_session_service = PracticeSessionService(practice_session_repo, users_repo)
-    return await practice_session_service.update_practice_session_status(practice_session_id, status)
+    try:
+        practice_session_service = PracticeSessionService(practice_session_repo, users_repo)
+        updated_session = await practice_session_service.update_practice_session_status(user_id, practice_session_id, status)
+        return updated_session
+    except InvalidPracticeSessionStatusError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    except PracticeSessionNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error))
+    except CompletedPracticeSessionModificationError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    except Exception as error:
+        logger.exception("failed to update practice session status")
+        raise HTTPException(status_code=500, detail=f"Error updating practice session status: {str(error)}")
 
 @app.get("/practice-sessions/{practice_session_id}")
 async def get_practice_session(practice_session_id: str):

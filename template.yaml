@@ -27,7 +27,11 @@ Resources:
       Environment:
         Variables:
           LOG_LEVEL: "DEBUG"
-          S3_BUCKET_NAME: mywebavin 
+          S3_BUCKET_NAME: mywebavin
+          MEMORY_TYPE: "redis"
+          REDIS_HOST: "dev-gtrjj9.serverless.use2.cache.amazonaws.com"
+          REDIS_PORT: "6379"
+          REDIS_SSL: "true" 
       Policies:
         - arn:aws:iam::aws:policy/AmazonPollyFullAccess
         - arn:aws:iam::aws:policy/AmazonS3FullAccess

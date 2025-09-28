@@ -2,6 +2,7 @@ import os
 # Set test mode before any imports
 os.environ["TEST_MODE"] = "true"
 os.environ["S3_BUCKET_NAME"] = "mock"
+os.environ["MEMORY_TYPE"] = "memory"
 
 from fastapi.testclient import TestClient
 from unittest.mock import patch, AsyncMock
@@ -68,8 +69,7 @@ def test_create_practice_session_invlid_user_id():
         "user_id": "invalid_user_id"
     }
     
-    with patch('src.main.practice_session_repo') as mock_practice_repo, \
-         patch('src.main.users_repo') as mock_users_repo:
+    with patch('src.main.users_repo') as mock_users_repo:
                 
         # Mock the users repo get method to return the mock user
         mock_users_repo.get = AsyncMock(return_value=None)
@@ -102,9 +102,10 @@ def test_update_completed_practice_session_returns_400():
     with patch('src.main.practice_session_repo') as mock_practice_repo:
         # Mock the practice session repo get method to return the completed session
         mock_practice_repo.get = AsyncMock(return_value=mock_completed_session)
+        mock_practice_repo.update_status = AsyncMock(return_value=None)
         
         # Make the API call to update status
-        response = client.put(f'/practice-sessions/{practice_session_id}/status?status={new_status}')
+        response = client.put(f'/practice-sessions/{practice_session_id}/status?status={new_status}&user_id={user_id}')
         
         # Assertions
         assert response.status_code == 400
@@ -143,14 +144,77 @@ def test_update_in_progress_practice_session_succeeds():
     
     with patch('src.main.practice_session_repo') as mock_practice_repo:
         # Mock the practice session repo methods
-        mock_practice_repo.get = AsyncMock(return_value=mock_in_progress_session)
+        # The service calls get() twice: once to check current status, once to return updated session
+        mock_practice_repo.get = AsyncMock(side_effect=[mock_in_progress_session, mock_updated_session])
         mock_practice_repo.update_status = AsyncMock(return_value=None)
         
         # Make the API call to update status
-        response = client.put(f'/practice-sessions/{practice_session_id}/status?status={new_status}')
+        response = client.put(f'/practice-sessions/{practice_session_id}/status?status={new_status}&user_id={user_id}')
         
         # Assertions
         assert response.status_code == 200
+        response_data = response.json()
+        assert response_data["id"] == practice_session_id
+        assert response_data["status"] == new_status
         
-        # Verify that update_status was called
+        # Verify that update_status was called with correct parameters
         mock_practice_repo.update_status.assert_called_once_with(user_id, practice_session_id, new_status)
+        # Verify that get was called twice
+        assert mock_practice_repo.get.call_count == 2
+
+
+def test_update_practice_session_invalid_status_returns_400():
+    """Test that updating a practice session with invalid status returns HTTP 400"""
+    # Test data
+    user_id = "test_user_123"
+    practice_session_id = "session_456"
+    invalid_status = "invalid_status"
+    
+    # Create a mock in-progress practice session
+    mock_in_progress_session = PracticeSession(
+        id=practice_session_id,
+        user_id=user_id,
+        session_setup_id="session_setup_789",
+        status=PracticeSessionStatus.IN_PROGRESS,
+        created_at=datetime.now().isoformat()
+    )
+    
+    with patch('src.main.practice_session_repo') as mock_practice_repo:
+        # Mock the practice session repo get method to return the in-progress session
+        mock_practice_repo.get = AsyncMock(return_value=mock_in_progress_session)
+        mock_practice_repo.update_status = AsyncMock(return_value=None)
+        
+        # Make the API call to update status with invalid status
+        response = client.put(f'/practice-sessions/{practice_session_id}/status?status={invalid_status}&user_id={user_id}')
+        
+        # Assertions
+        assert response.status_code == 400
+        response_data = response.json()
+        assert "invalid" in response_data["detail"].lower()
+        
+        # Verify that update_status was not called
+        mock_practice_repo.update_status.assert_not_called()
+
+
+def test_update_practice_session_not_found_returns_404():
+    """Test that updating a non-existent practice session returns HTTP 404"""
+    # Test data
+    user_id = "test_user_123"
+    practice_session_id = "nonexistent_session"
+    new_status = "paused"
+    
+    with patch('src.main.practice_session_repo') as mock_practice_repo:
+        # Mock the practice session repo get method to return None (not found)
+        mock_practice_repo.get = AsyncMock(return_value=None)
+        mock_practice_repo.update_status = AsyncMock(return_value=None)
+        
+        # Make the API call to update status
+        response = client.put(f'/practice-sessions/{practice_session_id}/status?status={new_status}&user_id={user_id}')
+        
+        # Assertions
+        assert response.status_code == 404
+        response_data = response.json()
+        assert "not found" in response_data["detail"].lower()
+        
+        # Verify that update_status was not called
+        mock_practice_repo.update_status.assert_not_called()

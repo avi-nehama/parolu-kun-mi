@@ -52,28 +52,62 @@ def call_model(state: State):
 workflow.add_edge(START, "model")
 workflow.add_node("model", call_model)
 
-# Create Redis client for AWS ElastiCache Valkey serverless
 def create_memory():
-    """Create memory with Redis fallback to MemorySaver"""
-    logger.info("Attempting to create Redis client for AWS ElastiCache Valkey serverless")
+    """Create memory based on runtime configuration"""
+    memory_type = os.getenv("MEMORY_TYPE", "redis").lower()
     
-    # Create Redis client for AWS ElastiCache Valkey serverless
-    redis_client = redis.Redis(
-        host="my-redis",
-        port=6379,
-        decode_responses=True,
-        ssl=True,
-        ssl_cert_reqs=None,
-        socket_connect_timeout=5,
-        socket_timeout=5,
-        retry_on_timeout=True,
-        health_check_interval=30
-    )
-    
-    # Test the connection
-    redis_client.ping()
-    logger.info("✅ Redis client connected successfully")
-    return RedisSaver(redis_client)
+    if memory_type == "redis":
+        return _create_redis_memory()
+    elif memory_type == "memory":
+        return _create_memory_saver()
+    else:
+        logger.warning(f"Unknown memory type '{memory_type}', falling back to memory")
+        return _create_memory_saver()
+
+
+def _create_redis_memory():
+    """Create Redis-based memory for production"""
+    try:
+        logger.info("Creating Redis memory for AWS ElastiCache Valkey serverless")
+        
+        # Get Redis configuration from environment variables
+        redis_host = os.getenv("REDIS_HOST", "my-redis")
+        redis_port = int(os.getenv("REDIS_PORT", "6379"))
+        redis_ssl = os.getenv("REDIS_SSL", "true").lower() == "true"
+        
+        # Create Redis client
+        redis_client = redis.Redis(
+            host=redis_host,
+            port=redis_port,
+            decode_responses=True,
+            ssl=redis_ssl,
+            ssl_cert_reqs=None,
+            socket_connect_timeout=5,
+            socket_timeout=5,
+            retry_on_timeout=True,
+            health_check_interval=30
+        )
+        
+        # Test the connection
+        redis_client.ping()
+        logger.info("✅ Redis client connected successfully")
+        return RedisSaver(redis_client)
+        
+    except Exception as e:
+        logger.error(f"❌ Failed to create Redis memory: {str(e)}")
+        logger.info("Falling back to MemorySaver")
+        return _create_memory_saver()
+
+
+def _create_memory_saver():
+    """Create in-memory storage for development/testing"""
+    try:
+        from langgraph.checkpoint.memory import MemorySaver
+        logger.info("Creating MemorySaver for local development/testing")
+        return MemorySaver()
+    except ImportError as e:
+        logger.error(f"❌ Failed to import MemorySaver: {str(e)}")
+        raise
     
 
 
