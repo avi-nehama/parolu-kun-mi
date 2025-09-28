@@ -1,12 +1,11 @@
 import os, logging
 from datetime import datetime
 import boto3
-from persistance.repository_base import Repository
 from users.user import User
 
 logger = logging.getLogger("app")
 
-class UsersRepo(Repository):
+class UsersRepo():
     def __init__(self):
         self.dynamodb = boto3.resource("dynamodb", region_name=os.getenv("AWS_REGION"))
         self.table = self.dynamodb.Table('users')

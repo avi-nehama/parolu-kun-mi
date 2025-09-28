@@ -29,7 +29,7 @@ Resources:
           LOG_LEVEL: "DEBUG"
           S3_BUCKET_NAME: mywebavin
           MEMORY_TYPE: "redis"
-          REDIS_HOST: "dev-gtrjj9.serverless.use2.cache.amazonaws.com"
+          # REDIS_HOST: "dev-gtrjj9.serverless.use2.cache.amazonaws.com"
           REDIS_PORT: "6379"
           REDIS_SSL: "true" 
       Policies:
@@ -43,7 +43,6 @@ Resources:
                 - dynamodb:Scan
                 - secretsmanager:GetSecretValue
             Resource: 
-              - arn:aws:dynamodb:us-east-1:005827063017:table/users
               - arn:aws:dynamodb:us-east-1:005827063017:table/session_setups
               - arn:aws:dynamodb:us-east-1:005827063017:table/user_settings
               - arn:aws:dynamodb:us-east-1:005827063017:table/practice_sessions
@@ -62,20 +61,6 @@ Resources:
           Properties:
             Path: /chat
             Method: POST
-            RestApiId: !
-              Ref:  MyApi
-        UsersPost:
-          Type: Api
-          Properties:
-            Path: /users
-            Method: POST
-            RestApiId: !
-              Ref:  MyApi
-        UsersGet:
-          Type: Api
-          Properties:
-            Path: /users
-            Method: GET
             RestApiId: !
               Ref:  MyApi
         SessionSetupsGet:
@@ -99,6 +84,27 @@ Resources:
             Method: POST
             RestApiId: !
               Ref:  MyApi
+        PracticeSessionsGet:
+          Type: Api
+          Properties:
+            Path: /practice-sessions
+            Method: GET
+            RestApiId: !
+              Ref:  MyApi
+        PracticeSessionsStatusPut:
+          Type: Api
+          Properties:
+            Path: /practice-sessions/{practice_session_id}/status
+            Method: PUT
+            RestApiId: !
+              Ref:  MyApi
+        PracticeSessionsGetById:
+          Type: Api
+          Properties:
+            Path: /practice-sessions/{practice_session_id}
+            Method: GET
+            RestApiId: !
+              Ref:  MyApi
         UserSettingsGet:
           Type: Api
           Properties:
@@ -111,6 +117,42 @@ Resources:
           Properties:
             Path: /user-settings
             Method: PUT
+            RestApiId: !
+              Ref:  MyApi
+
+  UserManagementFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: main.handler  
+      Runtime: python3.12
+      CodeUri: backend/identity_svc/   
+      MemorySize: 128
+      Timeout: 30        
+      Environment:
+        Variables:
+          LOG_LEVEL: "DEBUG"
+      Policies:
+        - Statement:
+          - Effect: Allow
+            Action:
+                - dynamodb:GetItem
+                - dynamodb:PutItem
+            Resource: 
+              - arn:aws:dynamodb:us-east-1:005827063017:table/users
+            
+      Events:
+        UsersPost:
+          Type: Api
+          Properties:
+            Path: /users
+            Method: POST
+            RestApiId: !
+              Ref:  MyApi
+        UsersGet:
+          Type: Api
+          Properties:
+            Path: /users
+            Method: GET
             RestApiId: !
               Ref:  MyApi
 

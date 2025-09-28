@@ -8,7 +8,6 @@ from mangum import Mangum
 from security.sanitizer import sanitize_json, remove_dollar_from_keys
 from tools.aws_polly_text_to_speech import synthesize_speech
 from config import get_storage_backend
-from users.router import router as users_router
 from services.user_settings_service import UserSettingsService
 from persistance.user_settings_repo import UserSettingsRepo
 from services.session_setup_service import SessionSetupService
@@ -16,14 +15,12 @@ from services.chat_service import get_bot_response as get_bot_response
 from persistance.session_setup_repo import SessionSetupRepo
 from services.practice_session_service import PracticeSessionService, InvalidPracticeSessionStatusError, PracticeSessionNotFoundError, CompletedPracticeSessionModificationError
 from persistance.practice_session_repo import PracticeSessionRepo
-from users.users_repo import UsersRepo
 
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
 logger = logging.getLogger(__name__)
 logger.setLevel(LOG_LEVEL)
 
 app = FastAPI()
-app.include_router(users_router)
 
 # Configure CORS middleware
 app.add_middleware(
@@ -43,7 +40,6 @@ except Exception as error:
     logger.error(f"Failed to initialize storage backend: {error}")
     raise
 
-users_repo = UsersRepo()
 user_settings_repo = UserSettingsRepo()
 session_setup_repo = SessionSetupRepo()
 practice_session_repo = PracticeSessionRepo()
@@ -164,7 +160,7 @@ async def create_practice_session(practice_session_data: dict):
         
         logger.info(f"Creating practice session for user_id: {user_id}, session_setup_id: {session_setup_id}")
         
-        practice_session_service = PracticeSessionService(practice_session_repo, users_repo)
+        practice_session_service = PracticeSessionService(practice_session_repo)
         practice_session = await practice_session_service.create_practice_session(user_id, session_setup_id)
         
         return practice_session
@@ -181,7 +177,7 @@ async def create_practice_session(practice_session_data: dict):
 async def get_practice_sessions(user_id: str = None):
     """Get practice sessions with optional filtering"""
     try:
-        practice_session_service = PracticeSessionService(practice_session_repo, users_repo)
+        practice_session_service = PracticeSessionService(practice_session_repo)
         
         if user_id:
             # Get practice sessions for a specific user
@@ -200,7 +196,7 @@ async def get_practice_sessions(user_id: str = None):
 async def update_practice_session_status(practice_session_id: str, status: str, user_id: str):
     """Update the status of a specific practice session"""
     try:
-        practice_session_service = PracticeSessionService(practice_session_repo, users_repo)
+        practice_session_service = PracticeSessionService(practice_session_repo)
         updated_session = await practice_session_service.update_practice_session_status(user_id, practice_session_id, status)
         return updated_session
     except InvalidPracticeSessionStatusError as error:

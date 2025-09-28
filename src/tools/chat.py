@@ -84,7 +84,7 @@ def _create_redis_memory():
             ssl_cert_reqs=None,
             socket_connect_timeout=5,
             socket_timeout=5,
-            retry_on_timeout=True,
+            retry_on_timeout=False,
             health_check_interval=30
         )
         
