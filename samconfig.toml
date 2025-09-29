@@ -3,7 +3,7 @@ version = 0.1
 env_vars = "locals.json"
 
 [default.deploy.parameters]
-stack_name = "sam-app"
+stack_name = "parolu-app"
 resolve_s3 = true
 s3_prefix = "sam-app"
 region = "us-east-1"
