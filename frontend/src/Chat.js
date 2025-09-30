@@ -94,7 +94,7 @@ function Chat({ userName, selectedLanguage, motherTongue, selectedSession, curre
     };
 
     initializeChat();
-  }, [userName, currentPracticeSession]);
+  }, [userName, currentPracticeSession, selectedLanguage]);
 
 
   // Scroll to bottom whenever messages change
