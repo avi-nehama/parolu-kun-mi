@@ -11,10 +11,10 @@ Resources:
       Cors:
         AllowMethods: "'POST, GET, PUT, OPTIONS'"
         AllowHeaders: "'*'"
-        AllowOrigin: "'*'"
+        AllowOrigin: !Sub "'${CorsAllowOrigin}'"
         MaxAge: "'600'"
       Variables:
-        ThrottlingRateLimit: 1
+        ThrottlingRateLimit: 2
 
   FastApiFunction:
     Type: AWS::Serverless::Function
@@ -155,6 +155,12 @@ Resources:
             Method: GET
             RestApiId: !
               Ref:  MyApi
+
+Parameters:
+  CorsAllowOrigin:
+    Type: String
+    Description: "CORS allowed origin for API Gateway"
+    Default: "app.ludo.today"
 
 Outputs:
   ApiUrl:
