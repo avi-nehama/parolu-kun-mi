@@ -5,7 +5,8 @@ on:
     branches:
       - main   # 👈 change to your default branch if different
     paths:
-      - ./frontend/**
+      - 'frontend/**'
+      - '.github/workflows/frontend_deploy.yml'
 
   workflow_dispatch:
 
