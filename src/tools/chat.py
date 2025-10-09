@@ -73,8 +73,9 @@ def _create_redis_memory():
         # Get Redis configuration from environment variables
         redis_host = os.getenv("REDIS_HOST", "my-redis")
         redis_port = int(os.getenv("REDIS_PORT", "6379"))
-        redis_ssl = os.getenv("REDIS_SSL", "true").lower() == "true"
+        redis_ssl = os.getenv("REDIS_SSL", "true").lower() == "false"
         
+        logger.info(f"Redis host: {redis_host}, Redis port: {redis_port}, Redis SSL: {redis_ssl}")
         # Create Redis client
         redis_client = redis.Redis(
             host=redis_host,
