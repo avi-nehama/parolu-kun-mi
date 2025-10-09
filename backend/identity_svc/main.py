@@ -16,7 +16,7 @@ app.include_router(users_router)
 # Configure CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  
+    allow_origins=["https://app.ludo.today"],  
     allow_credentials=True,
     allow_methods=["GET", "POST", "OPTIONS"],  
     allow_headers=["*"],  
